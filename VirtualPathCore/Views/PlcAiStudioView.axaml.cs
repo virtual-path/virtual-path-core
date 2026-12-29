@@ -19,11 +19,11 @@ using VirtualPathCore.Services.Plc;
 namespace VirtualPathCore.Views;
 
 /// <summary>
-/// AI PLC Simulation Studio: chat with the PLC AI agent, a model/API settings overlay and a parameter/run panel
+/// AI PLC Simulation Studio page (hosted as a workspace tab): chat with the PLC AI agent, a model/API settings overlay and a parameter/run panel
 /// on the right, plus its own OpenGL viewport that renders and animates the AI-generated procedural 3D model from
 /// the deterministic local simulation trace. Everything shown is generated at runtime from the agent response.
 /// </summary>
-public partial class PlcAiStudioWindow : Window
+public partial class PlcAiStudioView : UserControl, IWorkspacePage
 {
     private static readonly double[] SpeedValues = { 0.5, 1.0, 2.0, 4.0 };
     private static readonly string[] SpeedLabels = { "0.5x", "1x", "2x", "4x" };
@@ -44,6 +44,7 @@ public partial class PlcAiStudioWindow : Window
     private bool _rendererReady;
     private bool _closed;
     private bool _initialized;
+    private bool _subscribed;
     private bool _loadingSettings;
     private bool _updatingVendors;
     private bool _updatingSlider;
@@ -54,10 +55,9 @@ public partial class PlcAiStudioWindow : Window
     private double _playbackTimeMs;
     private int _generationVersion;
 
-    public PlcAiStudioWindow()
+    public PlcAiStudioView()
     {
         InitializeComponent();
-        UiMotion.AttachDialogEntrance(this);
         _modelScene = new PlcModelSceneBuilder(_sceneService);
 
         StudioRenderer.OnLoad += OnStudioRendererLoaded;
@@ -70,9 +70,6 @@ public partial class PlcAiStudioWindow : Window
         StudioRenderer.OnScroll += delta => _drawingService?.OnScroll(delta);
         StudioRenderer.OnRightMouseDown += (x, y) => _drawingService?.OnRightMouseDown(x, y);
         StudioRenderer.OnRightMouseUp += () => _drawingService?.OnRightMouseUp();
-
-        LocalizationService.Instance.LanguageChanged += OnStudioLanguageChanged;
-        _runtime.ApiStatusChanged += OnStudioApiStatusChanged;
 
         _updatingSpeed = true;
         try
@@ -121,13 +118,19 @@ public partial class PlcAiStudioWindow : Window
         _drawingService.SetCameraPose(pose.Target, pose.Distance, pose.PitchDegrees, pose.YawDegrees);
     }
 
-    // ---- Window lifecycle ----------------------------------------------------------------------------------------
+    // ---- Page lifecycle ------------------------------------------------------------------------------------------
 
-    private void OnStudioWindowOpened(object? sender, EventArgs e)
+    public void OnPageOpened()
     {
         if (_initialized)
             return;
         _initialized = true;
+        if (!_subscribed)
+        {
+            _subscribed = true;
+            LocalizationService.Instance.LanguageChanged += OnStudioLanguageChanged;
+            _runtime.ApiStatusChanged += OnStudioApiStatusChanged;
+        }
         _loadingSettings = true;
         try
         {
@@ -145,14 +148,30 @@ public partial class PlcAiStudioWindow : Window
         UpdateProviderBadge();
     }
 
-    private void OnStudioWindowClosed(object? sender, EventArgs e)
+    public void OnPageShown()
+    {
+        if (_rendererReady && !_closed)
+            StudioRenderer.RequestRender();
+    }
+
+    public void OnPageHidden()
+    {
+        if (!_closed && _isPlaying)
+            StopPlayback();
+    }
+
+    public void OnPageClosed()
     {
         if (_closed)
             return;
         _closed = true;
         _generationVersion++;
-        LocalizationService.Instance.LanguageChanged -= OnStudioLanguageChanged;
-        _runtime.ApiStatusChanged -= OnStudioApiStatusChanged;
+        if (_subscribed)
+        {
+            _subscribed = false;
+            LocalizationService.Instance.LanguageChanged -= OnStudioLanguageChanged;
+            _runtime.ApiStatusChanged -= OnStudioApiStatusChanged;
+        }
         _clock.Stop();
         _isPlaying = false;
         _modelScene.Clear();

@@ -1178,4 +1178,8 @@
     <x:String x:Key="PlcStudioSourceBuiltin">built-in</x:String>
     <x:String x:Key="PlcStudioSourceAi">AI generated</x:String>
     <x:String x:Key="PlcStudioSourceCustom">custom</x:String>
+
+    <!-- Workspace tabs (Scene + in-app tool pages) -->
+    <x:String x:Key="WorkspaceTabScene">Scene</x:String>
+    <x:String x:Key="WorkspaceCloseTab">Close tab</x:String>
 </ResourceDictionary>

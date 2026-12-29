@@ -13,7 +13,7 @@ using VirtualPathCore.ViewModels;
 
 namespace VirtualPathCore.Views;
 
-public partial class VirtualCameraWindow : Window
+public partial class VirtualCameraView : UserControl, IWorkspacePage
 {
     private bool _lensInitialized;
     private bool _updatingLens;
@@ -22,17 +22,31 @@ public partial class VirtualCameraWindow : Window
     // Incremented for every capture refresh; an older async capture that completes late is dropped.
     private int _captureVersion;
 
-    public VirtualCameraWindow()
+    public VirtualCameraView()
     {
         InitializeComponent();
-        UiMotion.AttachDialogEntrance(this);
         FocalBox.PropertyChanged += OnFocalBoxPropertyChanged;
-        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
-        Closed += OnWindowClosed;
     }
 
-    private void OnWindowClosed(object? sender, EventArgs e)
+    public void OnPageOpened()
     {
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
+        OnWindowOpened();
+    }
+
+    public void OnPageShown()
+    {
+        if (_lensInitialized && !_closed)
+            SafeUiAction.Run(RefreshCaptureAsync, OnActionError);
+    }
+
+    public void OnPageHidden()
+    {
+    }
+
+    public void OnPageClosed()
+    {
+        if (_closed) return;
         _closed = true;
         _captureVersion++;
         LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
@@ -62,7 +76,7 @@ public partial class VirtualCameraWindow : Window
 
     private string BaseUrl => string.IsNullOrWhiteSpace(BaseUrlBox.Text) ? "http://127.0.0.1:8080" : BaseUrlBox.Text!.Trim().TrimEnd('/');
 
-    private void OnWindowOpened(object? sender, EventArgs e)
+    private void OnWindowOpened()
     {
         InitializeLens();
         UpdateEndpoints();
@@ -188,7 +202,7 @@ public partial class VirtualCameraWindow : Window
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[VirtualCameraWindow] Viewport capture failed: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[VirtualCameraView] Viewport capture failed: {ex.Message}");
                 capture = null;
             }
         }
@@ -270,5 +284,4 @@ public partial class VirtualCameraWindow : Window
         StatusText.Text = LocalizationService.Instance["ErrUnexpected"] + ": " + ex.Message;
     }
 
-    private void OnClose(object? sender, RoutedEventArgs e) => Close();
 }

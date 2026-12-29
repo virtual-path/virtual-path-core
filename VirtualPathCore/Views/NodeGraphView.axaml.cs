@@ -19,12 +19,12 @@ using VirtualPathCore.ViewModels;
 namespace VirtualPathCore.Views;
 
 /// <summary>
-/// Node graph editor window: scene-building graph (procedural geometry → arrays → scene output)
+/// Node graph editor page (hosted as a workspace tab): scene-building graph (procedural geometry → arrays → scene output)
 /// and logic graph (event/action visual scripting with a runtime). Hosts the custom-drawn
 /// <see cref="NodeGraphControl"/>, a searchable node palette, built-in presets and a
 /// schema-driven parameter inspector.
 /// </summary>
-public partial class NodeGraphWindow : Window
+public partial class NodeGraphView : UserControl, IWorkspacePage
 {
     private MainViewModel? _vm;
     private NodeGraphKind _kind = NodeGraphKind.Scene;
@@ -35,16 +35,16 @@ public partial class NodeGraphWindow : Window
     private bool _suppressGraphChanged;
     private bool _refreshing;
     private readonly DispatcherTimer _statusTimer;
+    private bool _closed;
 
     // internal node clipboard (nodes + connections between them)
     private readonly List<GraphNodeData> _clipboardNodes = new();
     private readonly List<GraphConnectionData> _clipboardConnections = new();
     private int _pasteCount;
 
-    public NodeGraphWindow()
+    public NodeGraphView()
     {
         InitializeComponent();
-        UiMotion.AttachDialogEntrance(this);
 
         Canvas.SelectionChanged += OnCanvasSelectionChanged;
         Canvas.EditStarting += OnCanvasEditStarting;
@@ -57,14 +57,7 @@ public partial class NodeGraphWindow : Window
         };
 
         KeyDown += OnWindowKeyDown;
-        Opened += (_, _) =>
-        {
-            RefreshAll();
-            Canvas.FitToContent();
-        };
-        Closed += OnWindowClosed;
         DataContextChanged += OnDataContextChanged;
-        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
 
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _statusTimer.Tick += (_, _) =>
@@ -103,8 +96,34 @@ public partial class NodeGraphWindow : Window
         }
     }
 
-    private void OnWindowClosed(object? sender, EventArgs e)
+    public void OnPageOpened()
     {
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
+        RefreshAll();
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!_closed)
+                Canvas.FitToContent();
+        }, DispatcherPriority.Loaded);
+    }
+
+    public void OnPageShown()
+    {
+        if (_closed) return;
+        RefreshAll();
+        _statusTimer.Start();
+        Focus();
+    }
+
+    public void OnPageHidden()
+    {
+        _statusTimer.Stop();
+    }
+
+    public void OnPageClosed()
+    {
+        if (_closed) return;
+        _closed = true;
         _statusTimer.Stop();
         LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
         if (_vm != null)

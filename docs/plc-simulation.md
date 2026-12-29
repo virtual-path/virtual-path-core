@@ -1,6 +1,6 @@
 # PLC Closed-Loop 3D Simulation
 
-Milestone follow-up to M3 playback: **Tools → PLC Scenario Simulation** opens `PlcSimulationWindow`, which pulls a
+Milestone follow-up to M3 playback: **Tools → PLC Scenario Simulation** opens the `PlcSimulationView` in-app workspace tab, which pulls a
 closed-loop PLC scenario from `virtual-path-sim`, runs it, builds a parametric 3D cell from the scenario's `plant`
 devices and animates it along the run trace. All parsing, timeline math, scene construction and playback state are
 plain .NET services with no UI dependency and covered by xUnit tests; the Avalonia layer only hosts the OpenGL
@@ -14,13 +14,13 @@ renderer, binds controls and draws the HUD.
 | Playback timeline | `Services/PlcPlaybackEngine.cs` (`PlcPlaybackEngine`, `PlcPlaybackFrame`, `PlcDeviceFrame`) |
 | 3D scene presenter | `Services/PlcSimulationScene.cs` (`PlcSimulationScene`, `PlcCameraPose`) |
 | Playback view model | `ViewModels/PlcSimulationViewModel.cs` (play / pause / speed / seek / step scan / restart, `IPlaybackClock`) |
-| Window | `Views/PlcSimulationWindow.axaml(.cs)`; opened from **Tools → PLC Scenario Simulation** (`AppMenu`, `MainWindow.axaml.cs`) |
+| Workspace page | `Views/PlcSimulationView.axaml(.cs)` (`UserControl`, `IWorkspacePage`); opened as an in-app tab from **Tools → PLC Scenario Simulation** (`AppMenu`, `MainWindow.axaml.cs`) |
 | Tests | `PlcScenarioJsonTests`, `PlcScenarioClientTests`, `PlcPlaybackEngineTests`, `PlcSimulationViewModelTests`, `PlcSimulationSceneTests`, `PlcSimulationWiringTests`, fixture `PlcTestData` |
 
 ## 1. Data flow
 
 ```
-PlcSimulationWindow ──GET  /api/v1/plc/examples ─────────────▶ sim (example list)
+PlcSimulationView  ──GET  /api/v1/plc/examples ─────────────▶ sim (example list)
                     ──GET  /api/v1/plc/examples/{id} ────────▶ scenario document (program + plant + events)
                     ──POST /api/v1/plc/scenarios/run ────────▶ run result (outputs, inputs, memoryBits,
                                                                plantStats, kpis, counters, trace)

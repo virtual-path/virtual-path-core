@@ -17,7 +17,7 @@
         DragDrop.DragOver="Window_DragOver"
         DragDrop.Drop="Window_Drop">
 
-    <Grid x:Name="RootGrid" RowDefinitions="Auto,Auto,*,Auto,Auto">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="264"/>
             <ColumnDefinition Width="0"/>
@@ -88,8 +88,16 @@
             </Grid>
         </Border>
 
+        <!-- ===== Workspace tabs: Scene + in-app tool pages ===== -->
+        <Border x:Name="WorkspaceTabStrip" Grid.Row="1" Grid.ColumnSpan="4" Background="{DynamicResource PanelBgBrush}"
+                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="8,4">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="WorkspaceTabItems" Orientation="Horizontal" Spacing="4"/>
+            </ScrollViewer>
+        </Border>
+
         <!-- ===== Toolbar (compact single row, collapsible — the whole border hides so no empty band remains) ===== -->
-        <Border x:Name="ToolbarBorder" Grid.Row="1" Grid.ColumnSpan="4" Background="{DynamicResource ToolbarBgBrush}" Padding="10,8,10,4"
+        <Border x:Name="ToolbarBorder" Grid.Row="2" Grid.ColumnSpan="4" Background="{DynamicResource ToolbarBgBrush}" Padding="10,8,10,4"
                 BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerBrush}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
                 <WrapPanel x:Name="ToolbarContent" Grid.Column="0" Orientation="Horizontal">
@@ -285,7 +293,7 @@
         </Border>
 
         <!-- ===== Sidebar: Scene hierarchy / Plant layout & equipment tabs ===== -->
-        <Border x:Name="SidebarBorder" Grid.Row="2" Grid.Column="0" Background="{DynamicResource SidebarBgBrush}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerBrush}">
+        <Border x:Name="SidebarBorder" Grid.Row="3" Grid.Column="0" Background="{DynamicResource SidebarBgBrush}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerBrush}">
             <Grid RowDefinitions="Auto,*">
                 <!-- Sidebar tabs: Scene | Plant + collapse-sidebar control -->
                 <Border Grid.Row="0" Padding="10,8,8,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}">
@@ -669,7 +677,7 @@
         </Border>
 
         <!-- ===== Slim expand rail shown at the left edge of the viewport while the sidebar is hidden ===== -->
-        <Border x:Name="SidebarRail" Grid.Row="2" Grid.Column="1" Background="{DynamicResource SidebarBgBrush}"
+        <Border x:Name="SidebarRail" Grid.Row="3" Grid.Column="1" Background="{DynamicResource SidebarBgBrush}"
                 BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerBrush}" IsVisible="False">
             <Button x:Name="SidebarExpandButton" Classes="icon" Width="22" Height="34" MinHeight="34" Padding="0" Margin="0,10,0,0"
                     HorizontalAlignment="Center" VerticalAlignment="Top" Click="ExpandSidebarFromRail"
@@ -679,7 +687,7 @@
         </Border>
 
         <!-- ===== 3D Viewport ===== -->
-        <Border x:Name="ContentBorder" Grid.Row="2" Grid.Column="2" Background="{DynamicResource WindowBgBrush}" Padding="10">
+        <Border x:Name="ContentBorder" Grid.Row="3" Grid.Column="2" Background="{DynamicResource WindowBgBrush}" Padding="10">
             <Border Background="{DynamicResource ViewportBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" BoxShadow="0 4 18 0 #33000000">
                 <Grid>
                     <views:MainView x:Name="MainViewControl"/>
@@ -697,7 +705,7 @@
         </Border>
 
         <!-- ===== Inspector / Properties ===== -->
-        <Border x:Name="PropertiesBorder" Grid.Row="2" Grid.Column="3" Background="{DynamicResource SidebarBgBrush}" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource DividerBrush}">
+        <Border x:Name="PropertiesBorder" Grid.Row="3" Grid.Column="3" Background="{DynamicResource SidebarBgBrush}" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource DividerBrush}">
             <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
                 <Border Grid.Row="0" Padding="14,12,14,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerBrush}">
                     <Grid ColumnDefinitions="*,Auto">
@@ -1511,7 +1519,7 @@
              falls through to the viewport; the old placement in column 0 with a negative margin landed in the
              zero-width rail column and was covered by ContentBorder. Double-click resets the width; Left/Right
              (Shift = coarse) resize when focused. ===== -->
-        <Border x:Name="SidebarResizeGrip" Grid.Row="2" Grid.Column="2" Classes="pane-grip" ZIndex="10"
+        <Border x:Name="SidebarResizeGrip" Grid.Row="3" Grid.Column="2" Classes="pane-grip" ZIndex="10"
                 HorizontalAlignment="Left" Width="6" Margin="0" IsVisible="False"
                 Focusable="True" Cursor="SizeWestEast"
                 ToolTip.Tip="{DynamicResource TipSidebarResize}"
@@ -1526,7 +1534,7 @@
         </Border>
 
         <!-- ===== Drag-resizable inspector edge: 6 px strip in the viewport gutter beside the inspector ===== -->
-        <Border x:Name="InspectorResizeGrip" Grid.Row="2" Grid.Column="3" Classes="pane-grip" ZIndex="10"
+        <Border x:Name="InspectorResizeGrip" Grid.Row="3" Grid.Column="3" Classes="pane-grip" ZIndex="10"
                 HorizontalAlignment="Left" Width="6" Margin="-6,0,0,0" IsVisible="False"
                 Focusable="True" Cursor="SizeWestEast"
                 ToolTip.Tip="{DynamicResource TipInspectorResize}"
@@ -1541,7 +1549,7 @@
         </Border>
 
         <!-- ===== Bottom dock: keyframe timeline / simulation playback ===== -->
-        <Border Grid.Row="3" Grid.ColumnSpan="4" Background="{DynamicResource PanelBgBrush}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}"
+        <Border Grid.Row="4" Grid.ColumnSpan="4" Background="{DynamicResource PanelBgBrush}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}"
                 Padding="14,8,14,8" IsVisible="{Binding IsTimelineVisible}">
             <Grid RowDefinitions="Auto,Auto">
                 <!-- Dock mode tabs -->
@@ -1810,7 +1818,7 @@
         </Border>
 
         <!-- ===== Status Bar ===== -->
-        <Border Grid.Row="4" Grid.ColumnSpan="4" Background="{DynamicResource PanelBgBrush}" Height="30" Padding="14,0"
+        <Border Grid.Row="5" Grid.ColumnSpan="4" Background="{DynamicResource PanelBgBrush}" Height="30" Padding="14,0"
                 BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto" VerticalAlignment="Center">
                 <Grid Grid.Column="0" Width="15" Height="10" Margin="0,0,2,0">
@@ -1831,6 +1839,12 @@
                 <Border Grid.Column="6" Width="1" Height="12" Background="{DynamicResource DividerBrush}" Margin="14,0" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="7" Text="{DynamicResource Hotkeys}" Foreground="{DynamicResource TextDisabledBrush}" FontSize="10.5" VerticalAlignment="Center"/>
             </Grid>
+        </Border>
+
+        <!-- ===== Workspace tool pages: covers toolbar/workspace/dock/status below the tab strip ===== -->
+        <Border x:Name="ToolPagesHost" Grid.Row="2" Grid.RowSpan="4" Grid.ColumnSpan="4" ZIndex="20"
+                Background="{DynamicResource WindowBgBrush}" IsVisible="False">
+            <Grid x:Name="ToolPageLayer"/>
         </Border>
     </Grid>
 </Window>

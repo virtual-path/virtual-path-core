@@ -8,7 +8,7 @@ using VirtualPathCore.ViewModels;
 
 namespace VirtualPathCore.Views;
 
-public partial class IndustrialSceneWindow : Window
+public partial class IndustrialSceneView : UserControl, IWorkspacePage
 {
     private static readonly (string LabelKey, IndustrialSceneType Type)[] SceneTypes =
     {
@@ -20,16 +20,41 @@ public partial class IndustrialSceneWindow : Window
         ("IsTypeSurfaceDefect", IndustrialSceneType.SurfaceDefect)
     };
 
-    public IndustrialSceneWindow()
+    private bool _closed;
+
+    public IndustrialSceneView()
     {
         InitializeComponent();
-        UiMotion.AttachDialogEntrance(this);
         PopulateSceneTypes();
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
-        Closed += (_, _) => LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
     }
 
-    private void OnLanguageChanged() => PopulateSceneTypes();
+    public void OnPageOpened()
+    {
+        PopulateSceneTypes();
+    }
+
+    public void OnPageShown()
+    {
+        // State (options and last generation status) is kept while switching tabs.
+    }
+
+    public void OnPageHidden()
+    {
+    }
+
+    public void OnPageClosed()
+    {
+        if (_closed) return;
+        _closed = true;
+        LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged()
+    {
+        if (!_closed)
+            PopulateSceneTypes();
+    }
 
     private void PopulateSceneTypes()
     {
@@ -75,13 +100,11 @@ public partial class IndustrialSceneWindow : Window
         var vm = ViewModel;
         if (vm == null) return;
         await vm.ExportVisionPackageCommand.ExecuteAsync(null);
-        StatusText.Text = vm.CameraInfo;
+        if (!_closed) StatusText.Text = vm.CameraInfo;
     }
 
     private void OnExportError(Exception ex)
     {
-        StatusText.Text = LocalizationService.Instance["IsExportFailed"] + ex.Message;
+        if (!_closed) StatusText.Text = LocalizationService.Instance["IsExportFailed"] + ex.Message;
     }
-
-    private void OnClose(object? sender, RoutedEventArgs e) => Close();
 }

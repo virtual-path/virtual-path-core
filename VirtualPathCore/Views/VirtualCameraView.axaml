@@ -1,21 +1,11 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:VirtualPathCore.Helpers"
-        xmlns:components="clr-namespace:VirtualPathCore.Views.Components"
         xmlns:controls="clr-namespace:VirtualPathCore.Controls"
-        x:Class="VirtualPathCore.Views.VirtualCameraWindow"
-        Title="{DynamicResource VcTitle}"
-        Width="680" Height="700"
-        MinWidth="540" MinHeight="540"
-        Background="{DynamicResource WindowBgBrush}"
-        WindowStartupLocation="CenterOwner"
-        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
-        ExtendClientAreaTitleBarHeightHint="-1"
-        Opened="OnWindowOpened">
-    <Grid RowDefinitions="Auto,*,Auto">
-        <components:DialogTitleBar Grid.Row="0" Title="{DynamicResource VcTitle}"/>
-
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        x:Class="VirtualPathCore.Views.VirtualCameraView"
+        Background="{DynamicResource WindowBgBrush}">
+    <Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <Border Padding="20,18,20,14">
                 <StackPanel Spacing="14">
                     <TextBlock Text="{DynamicResource VcSubtitle}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="18" Margin="2,0,0,0"/>
@@ -120,10 +110,5 @@
                 </StackPanel>
             </Border>
         </ScrollViewer>
-
-        <!-- Footer -->
-        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}" Padding="20,12">
-            <Button Content="{DynamicResource VcClose}" Click="OnClose" Classes="secondary" HorizontalAlignment="Right" Width="92"/>
-        </Border>
     </Grid>
-</Window>
+</UserControl>

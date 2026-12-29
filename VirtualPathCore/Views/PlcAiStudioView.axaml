@@ -1,21 +1,11 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:VirtualPathCore.Helpers"
-        xmlns:components="clr-namespace:VirtualPathCore.Views.Components"
         xmlns:opengl="using:VirtualPathCore.Graphics.OpenGL"
-        x:Class="VirtualPathCore.Views.PlcAiStudioWindow"
-        Title="{DynamicResource PlcStudioTitle}"
-        Width="1400" Height="880"
-        MinWidth="1120" MinHeight="720"
-        Background="{DynamicResource WindowBgBrush}"
-        WindowStartupLocation="CenterOwner"
-        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
-        ExtendClientAreaTitleBarHeightHint="-1"
-        Opened="OnStudioWindowOpened" Closed="OnStudioWindowClosed">
-    <Grid RowDefinitions="Auto,*,Auto">
-        <components:DialogTitleBar Grid.Row="0" Title="{DynamicResource PlcStudioTitle}"/>
-
-        <Grid Grid.Row="1" ColumnDefinitions="*,430">
+        x:Class="VirtualPathCore.Views.PlcAiStudioView"
+        Background="{DynamicResource WindowBgBrush}">
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,430">
             <!-- 3D viewport -->
             <Grid Grid.Column="0" ClipToBounds="True">
                 <opengl:Renderer x:Name="StudioRenderer"/>
@@ -68,7 +58,7 @@
                 </Border>
 
                 <!-- Model & API settings overlay -->
-                <Border x:Name="StudioSettingsPanel" IsVisible="False" Width="420"
+                <Border x:Name="StudioSettingsPanel" IsVisible="False" MaxWidth="420"
                         HorizontalAlignment="Right" VerticalAlignment="Stretch"
                         Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource HairlineBrush}"
                         BorderThickness="1,0,0,0">
@@ -300,7 +290,7 @@
         </Grid>
 
         <!-- Playback bar -->
-        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}"
+        <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}"
                 Background="{DynamicResource ToolbarBgBrush}" Padding="14,10">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
                 <Button Grid.Column="0" Click="OnStudioRestart" Classes="secondary" Height="30" MinHeight="30" FontSize="12"
@@ -340,4 +330,4 @@
             </Grid>
         </Border>
     </Grid>
-</Window>
+</UserControl>

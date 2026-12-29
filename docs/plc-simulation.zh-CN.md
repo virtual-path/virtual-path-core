@@ -1,6 +1,6 @@
 # PLC 闭环 3D 场景模拟
 
-M3 回放的后续增强：**工具 → PLC 场景模拟** 打开 `PlcSimulationWindow`，从 `virtual-path-sim` 拉取闭环 PLC 场景并运行，
+M3 回放的后续增强：**工具 → PLC 场景模拟** 在主窗口标签栏中以 `PlcSimulationView` 页面打开，从 `virtual-path-sim` 拉取闭环 PLC 场景并运行，
 按场景的 `plant` 设备在独立的 OpenGL 视口中生成参数化 3D 工位，再沿运行 trace 时间轴回放。解析、时间轴计算、场景构建与
 播放状态全部是不依赖 UI 的纯 .NET 服务，由 xUnit 覆盖；Avalonia 层只负责承载渲染器、绑定控件与绘制 HUD。
 
@@ -12,13 +12,13 @@ M3 回放的后续增强：**工具 → PLC 场景模拟** 打开 `PlcSimulation
 | 回放时间轴 | `Services/PlcPlaybackEngine.cs`（`PlcPlaybackEngine`、`PlcPlaybackFrame`、`PlcDeviceFrame`） |
 | 3D 场景呈现 | `Services/PlcSimulationScene.cs`（`PlcSimulationScene`、`PlcCameraPose`） |
 | 回放视图模型 | `ViewModels/PlcSimulationViewModel.cs`（播放 / 暂停 / 倍速 / 拖动 / 步进一扫描 / 回到开头，`IPlaybackClock`） |
-| 窗口 | `Views/PlcSimulationWindow.axaml(.cs)`；从 **工具 → PLC 场景模拟** 打开（`AppMenu`、`MainWindow.axaml.cs`） |
+| 工作区页面 | `Views/PlcSimulationView.axaml(.cs)`（`UserControl`、`IWorkspacePage`）；从 **工具 → PLC 场景模拟** 作为内嵌标签页打开（`AppMenu`、`MainWindow.axaml.cs`） |
 | 测试 | `PlcScenarioJsonTests`、`PlcScenarioClientTests`、`PlcPlaybackEngineTests`、`PlcSimulationViewModelTests`、`PlcSimulationSceneTests`、`PlcSimulationWiringTests`，夹具 `PlcTestData` |
 
 ## 1. 数据流
 
 ```
-PlcSimulationWindow ──GET  /api/v1/plc/examples ─────────────▶ sim（场景列表）
+PlcSimulationView ──GET  /api/v1/plc/examples ─────────────▶ sim（场景列表）
                     ──GET  /api/v1/plc/examples/{id} ────────▶ 场景文档（program + plant + events）
                     ──POST /api/v1/plc/scenarios/run ────────▶ 运行结果（outputs、inputs、memoryBits、
                                                                plantStats、kpis、counters、trace）

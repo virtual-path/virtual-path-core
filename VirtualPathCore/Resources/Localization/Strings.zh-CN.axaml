@@ -1178,4 +1178,8 @@
     <x:String x:Key="PlcStudioSourceBuiltin">内置</x:String>
     <x:String x:Key="PlcStudioSourceAi">AI 生成</x:String>
     <x:String x:Key="PlcStudioSourceCustom">自定义</x:String>
+
+    <!-- 工作区标签页（场景 + 内置工具页面） -->
+    <x:String x:Key="WorkspaceTabScene">场景</x:String>
+    <x:String x:Key="WorkspaceCloseTab">关闭标签页</x:String>
 </ResourceDictionary>
