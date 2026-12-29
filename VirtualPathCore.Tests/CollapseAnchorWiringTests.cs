@@ -23,7 +23,7 @@ public class CollapseAnchorWiringTests
     }
 
     private static string Read(params string[] parts)
-        => File.ReadAllText(Path.Combine(new[] { RepoRoot() }.Concat(parts).ToArray()));
+        => File.ReadAllText(Path.Combine(new[] { RepoRoot() }.Concat(parts).ToArray())).Replace("\r\n", "\n");
 
     [Fact]
     public void SidebarCollapseAndRailExpand_ShareTheSameFixedAnchor()
