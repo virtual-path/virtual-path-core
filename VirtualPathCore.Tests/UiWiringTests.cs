@@ -287,9 +287,9 @@ public class UiWiringTests
         Assert.Contains("<ColumnDefinition Width=\"0\"/>", main);
         Assert.Contains("<ColumnDefinition Width=\"328\"/>", main);
         Assert.Contains("Grid.ColumnSpan=\"4\"", main);
-        Assert.Contains("x:Name=\"SidebarRail\" Grid.Row=\"2\" Grid.Column=\"1\"", main);
-        Assert.Contains("x:Name=\"ContentBorder\" Grid.Row=\"2\" Grid.Column=\"2\"", main);
-        Assert.Contains("x:Name=\"PropertiesBorder\" Grid.Row=\"2\" Grid.Column=\"3\"", main);
+        Assert.Contains("x:Name=\"SidebarRail\" Grid.Row=\"3\" Grid.Column=\"1\"", main);
+        Assert.Contains("x:Name=\"ContentBorder\" Grid.Row=\"3\" Grid.Column=\"2\"", main);
+        Assert.Contains("x:Name=\"PropertiesBorder\" Grid.Row=\"3\" Grid.Column=\"3\"", main);
 
         // Edit menu: enablement properties and routed delete command.
         Assert.Contains("IsEnabled=\"{Binding CanUndoEditing}\"", menu);
@@ -327,8 +327,8 @@ public class UiWiringTests
         // The sidebar grip is an overlay at the left edge of the viewport column (inside ContentBorder's gutter),
         // declared AFTER ContentBorder and raised with ZIndex so the viewport never intercepts its hit-test; the
         // old column-0 placement with a negative margin landed in the zero-width rail column and stayed un-draggable.
-        Assert.Contains("x:Name=\"SidebarResizeGrip\" Grid.Row=\"2\" Grid.Column=\"2\" Classes=\"pane-grip\" ZIndex=\"10\"", main);
-        Assert.Contains("x:Name=\"InspectorResizeGrip\" Grid.Row=\"2\" Grid.Column=\"3\" Classes=\"pane-grip\" ZIndex=\"10\"", main);
+        Assert.Contains("x:Name=\"SidebarResizeGrip\" Grid.Row=\"3\" Grid.Column=\"2\" Classes=\"pane-grip\" ZIndex=\"10\"", main);
+        Assert.Contains("x:Name=\"InspectorResizeGrip\" Grid.Row=\"3\" Grid.Column=\"3\" Classes=\"pane-grip\" ZIndex=\"10\"", main);
         Assert.True(
             main.IndexOf("x:Name=\"SidebarResizeGrip\"", StringComparison.Ordinal) > main.IndexOf("x:Name=\"ContentBorder\"", StringComparison.Ordinal),
             "SidebarResizeGrip must be declared after ContentBorder so it sits on top for hit-testing.");
@@ -365,7 +365,8 @@ public class UiWiringTests
         Assert.Contains("<ColumnDefinition Width=\"0\"/>", main);
         Assert.Contains("<ColumnDefinition Width=\"*\"/>", main);
         Assert.Contains("<ColumnDefinition Width=\"328\"/>", main);
-        Assert.Equal(4, Regex.Matches(main, "Grid.ColumnSpan=\"4\"").Count);
+        // Title bar, workspace tab strip, toolbar, bottom dock, status bar and the full-page tool host span all 4 columns.
+        Assert.Equal(6, Regex.Matches(main, "Grid.ColumnSpan=\"4\"").Count);
         Assert.DoesNotContain("ColumnDefinitions[2].Width", mainCode);
         Assert.DoesNotContain("SetCompact(", mainCode);
 
@@ -416,7 +417,7 @@ public class UiWiringTests
         Assert.Contains("x:Name=\"TitleBarAppTitle\"", main);
         Assert.Contains("x:Name=\"TitleBarTagline\"", main);
         Assert.Contains("x:Name=\"TimelineDockBody\"", main);
-        Assert.Contains("x:Name=\"ContentBorder\" Grid.Row=\"2\" Grid.Column=\"2\"", main);
+        Assert.Contains("x:Name=\"ContentBorder\" Grid.Row=\"3\" Grid.Column=\"2\"", main);
 
         Assert.Contains("WorkspaceLayoutState.TierForWidth(width)", mainCode);
         Assert.Contains("_layout.SetTier(WorkspaceLayoutState.TierForWidth(width))", mainCode);
@@ -470,7 +471,7 @@ public class UiWiringTests
         Assert.Contains("vm?.Dispose();", mainCode);
         Assert.Contains("MainViewControl.RendererReady -= NotifyRendererReady;", mainCode);
 
-        string cameraCode = File.ReadAllText(Path.Combine(CoreDirectory, "Views", "VirtualCameraWindow.axaml.cs"));
+        string cameraCode = File.ReadAllText(Path.Combine(CoreDirectory, "Views", "VirtualCameraView.axaml.cs"));
         Assert.Contains("SafeUiAction.Run(RefreshCaptureAsync, OnActionError)", cameraCode);
         Assert.Contains("SafeUiAction.Run(ExportDepthAsync, OnActionError)", cameraCode);
         Assert.Contains("SafeUiAction.Run(ExportIntrinsicsAsync, OnActionError)", cameraCode);
@@ -479,7 +480,7 @@ public class UiWiringTests
         Assert.Contains("FocalBox.PropertyChanged -= OnFocalBoxPropertyChanged;", cameraCode);
         Assert.DoesNotContain("CaptureFrameProvider?.Invoke()", cameraCode);
 
-        string sceneCode = File.ReadAllText(Path.Combine(CoreDirectory, "Views", "IndustrialSceneWindow.axaml.cs"));
+        string sceneCode = File.ReadAllText(Path.Combine(CoreDirectory, "Views", "IndustrialSceneView.axaml.cs"));
         Assert.Contains("SafeUiAction.Run(ExportVisionPackageAsync, OnExportError)", sceneCode);
 
         string cadCode = File.ReadAllText(Path.Combine(CoreDirectory, "Views", "CadImportWindow.axaml.cs"));

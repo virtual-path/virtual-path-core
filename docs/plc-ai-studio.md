@@ -1,6 +1,6 @@
 # AI PLC Simulation Studio
 
-**Tools → AI PLC Simulation Studio** opens `PlcAiStudioWindow`: an AI agent that designs PLC parameter sets,
+**Tools → AI PLC Simulation Studio** opens the `PlcAiStudioView` workspace tab (inside the main window's tab strip, next to the **Scene** tab): an AI agent that designs PLC parameter sets,
 ladder-logic scenarios and procedural 3D digital-twin models from a natural-language prompt, runs them on the
 built-in deterministic simulator and animates the generated 3D model from the resulting trace. Nothing is
 pre-authored: there is no built-in scene catalogue, every node and every rung comes from the agent response (the
@@ -21,7 +21,7 @@ tools through a loopback HTTP API.
 | 3D model builder | `Services/Plc/PlcModelSceneBuilder.cs` |
 | Session / persistence | `Services/Plc/PlcStudioStore.cs`, `Services/Plc/PlcAssetLibrary.cs`, `Services/Plc/PlcStudioRuntime.cs` |
 | Third-party HTTP API | `Services/Plc/PlcThirdPartyApiServer.cs` |
-| Window | `Views/PlcAiStudioWindow.axaml(.cs)`; opened from **Tools → AI PLC Simulation Studio** (`AppMenu`, `MainWindow.axaml.cs`) |
+| Workspace page | `Views/PlcAiStudioView.axaml(.cs)` (`UserControl`, `IWorkspacePage`); opened as an in-app tab from **Tools → AI PLC Simulation Studio** (`AppMenu`, `MainWindow.axaml.cs`) |
 | Tests | `PlcVendorCatalogTests`, `PlcLocalSimulatorTests`, `PlcAgentServiceTests`, `PlcModelSceneBuilderTests`, `PlcStudioStoreAndTimelineTests`, `PlcThirdPartyApiServerTests`, `PlcAiStudioWiringTests` |
 
 ## 1. Built-in PLC vendor profiles
@@ -101,6 +101,7 @@ protected and cannot be replaced.
   reports warnings; `PlcModelSceneBuilder` builds every node procedurally with `MeshBuilder` on a studio workbench
   (floor at Y = -0.90, workbench top at Y = 0) with the same light rig style as the closed-loop PLC scene, marks
   nodes `DynamicTransform` and animates visibility/emission/rotation from `PlcLocalTimeline`.
+- **In-app tab** — the studio is a full-page workspace tab hosted by `MainWindow` together with the Scene editor and the other tool pages (Node Graph, Virtual Camera, Industrial Scene, PLC Scenario Simulation): clicking a tool menu entry opens or re-activates its tab, the tab strip switches pages without creating separate OS windows, and the × button closes the tab (returning to the Scene tab when no tool tab remains). Switching tabs preserves chat history, generated assets, parameter edits and 3D state.
 - **Studio workflow** — chat panel with quick prompts and Enter/Shift+Enter input, streaming-style pending bubble,
   summary lines (vendor, scenario, model, outputs, warnings); **Parameters & run** tab selects any profile, edits
   duration and every parameter, validates against the profile range, re-runs the simulator, updates the asset and

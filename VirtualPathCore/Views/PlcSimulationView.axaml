@@ -1,21 +1,11 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:VirtualPathCore.Helpers"
-        xmlns:components="clr-namespace:VirtualPathCore.Views.Components"
         xmlns:opengl="using:VirtualPathCore.Graphics.OpenGL"
-        x:Class="VirtualPathCore.Views.PlcSimulationWindow"
-        Title="{DynamicResource PlcTitle}"
-        Width="1280" Height="820"
-        MinWidth="1000" MinHeight="680"
-        Background="{DynamicResource WindowBgBrush}"
-        WindowStartupLocation="CenterOwner"
-        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
-        ExtendClientAreaTitleBarHeightHint="-1"
-        Opened="OnPlcWindowOpened">
-    <Grid RowDefinitions="Auto,*,Auto">
-        <components:DialogTitleBar Grid.Row="0" Title="{DynamicResource PlcTitle}"/>
-
-        <Grid Grid.Row="1" ColumnDefinitions="*,340">
+        x:Class="VirtualPathCore.Views.PlcSimulationView"
+        Background="{DynamicResource WindowBgBrush}">
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,340">
             <!-- 3D viewport -->
             <Grid Grid.Column="0" ClipToBounds="True">
                 <opengl:Renderer x:Name="PlcRenderer"/>
@@ -127,7 +117,7 @@
         </Grid>
 
         <!-- Playback bar -->
-        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}"
+        <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}"
                 Background="{DynamicResource ToolbarBgBrush}" Padding="14,10">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
                 <Button Grid.Column="0" Click="OnPlcRestart" Classes="secondary" Height="30" MinHeight="30" FontSize="12"
@@ -167,4 +157,4 @@
             </Grid>
         </Border>
     </Grid>
-</Window>
+</UserControl>

@@ -16,11 +16,11 @@ using VirtualPathCore.ViewModels;
 namespace VirtualPathCore.Views;
 
 /// <summary>
-/// PLC closed-loop scenario simulation window: pulls examples and run results from <c>virtual-path-sim</c>
+/// PLC closed-loop scenario simulation page (hosted as a workspace tab): pulls examples and run results from <c>virtual-path-sim</c>
 /// (<c>/api/v1/plc/*</c>), renders the plant devices (cylinders, vision stations, conveyors, output cabinet) in
 /// its own OpenGL viewport and replay-animates them along the run trace (play/pause, scrub, step one scan, speed).
 /// </summary>
-public partial class PlcSimulationWindow : Window
+public partial class PlcSimulationView : UserControl, IWorkspacePage
 {
     private static readonly double[] SpeedValues = { 0.25, 0.5, 1.0, 2.0, 4.0 };
     private static readonly string[] SpeedLabels = { "0.25×", "0.5×", "1×", "2×", "4×" };
@@ -38,10 +38,9 @@ public partial class PlcSimulationWindow : Window
     private bool _updatingSpeed;
     private bool _initialized;
 
-    public PlcSimulationWindow()
+    public PlcSimulationView()
     {
         InitializeComponent();
-        UiMotion.AttachDialogEntrance(this);
 
         PlcRenderer.OnLoad += OnPlcRendererLoaded;
         PlcRenderer.OnUnload += OnPlcRendererUnloaded;
@@ -56,8 +55,6 @@ public partial class PlcSimulationWindow : Window
 
         _playback.FrameChanged += OnPlaybackFrame;
         _playback.StateChanged += OnPlaybackStateChanged;
-        LocalizationService.Instance.LanguageChanged += OnPlcLanguageChanged;
-        Closed += OnPlcWindowClosed;
 
         _updatingSpeed = true;
         try
@@ -108,17 +105,30 @@ public partial class PlcSimulationWindow : Window
         _drawingService.SetCameraPose(pose.Target, pose.Distance, pose.PitchDegrees, pose.YawDegrees);
     }
 
-    // ---- Window lifecycle ----------------------------------------------------------------------------------------
+    // ---- Page lifecycle ------------------------------------------------------------------------------------------
 
-    private void OnPlcWindowOpened(object? sender, EventArgs e)
+    public void OnPageOpened()
     {
         if (_initialized)
             return;
         _initialized = true;
+        LocalizationService.Instance.LanguageChanged += OnPlcLanguageChanged;
         SafeUiAction.Run(() => LoadExamplesAsync(autoRun: true), OnPlcActionError);
     }
 
-    private void OnPlcWindowClosed(object? sender, EventArgs e)
+    public void OnPageShown()
+    {
+        if (_rendererReady)
+            PlcRenderer.RequestRender();
+    }
+
+    public void OnPageHidden()
+    {
+        if (_initialized && !_closed && _playback.IsPlaying)
+            _playback.Pause();
+    }
+
+    public void OnPageClosed()
     {
         if (_closed)
             return;

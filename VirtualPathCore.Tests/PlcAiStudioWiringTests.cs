@@ -39,18 +39,19 @@ public class PlcAiStudioWiringTests
 
         string mainCode = Read("VirtualPathCore", "Views", "MainWindow.axaml.cs");
         Assert.Contains("private void OpenPlcAiStudio(object? sender, RoutedEventArgs e)", mainCode);
-        Assert.Contains("new PlcAiStudioWindow()", mainCode);
-        Assert.Contains("window.Show(this);", mainCode);
+        Assert.Contains("OpenToolTab(\"plc-ai-studio\", \"ToolPlcAiStudio\", \"IconSliders\", () => new PlcAiStudioView())", mainCode);
+        Assert.DoesNotContain("new PlcAiStudioWindow()", mainCode);
     }
 
     [Fact]
-    public void StudioWindow_WiresChatSettingsParametersRendererAndPlayback()
+    public void StudioView_WiresChatSettingsParametersRendererAndPlayback()
     {
-        string xaml = Read("VirtualPathCore", "Views", "PlcAiStudioWindow.axaml");
+        string xaml = Read("VirtualPathCore", "Views", "PlcAiStudioView.axaml");
+        Assert.Contains("<UserControl", xaml);
+        Assert.DoesNotContain("<Window", xaml);
         foreach (string expected in new[]
                  {
                      "<opengl:Renderer x:Name=\"StudioRenderer\"/>",
-                     "Opened=\"OnStudioWindowOpened\"", "Closed=\"OnStudioWindowClosed\"",
                      "Click=\"OnStudioOpenSettings\"", "Click=\"OnStudioCloseSettings\"",
                      "Click=\"OnStudioSaveSettings\"", "Click=\"OnStudioTestConnection\"",
                      "SelectionChanged=\"OnStudioProviderChanged\"",
@@ -72,7 +73,7 @@ public class PlcAiStudioWiringTests
         Assert.Contains("Tag=\"process\"", xaml);
         Assert.Contains("Tag=\"traffic\"", xaml);
 
-        string code = Read("VirtualPathCore", "Views", "PlcAiStudioWindow.axaml.cs");
+        string code = Read("VirtualPathCore", "Views", "PlcAiStudioView.axaml.cs");
         foreach (string expected in new[]
                  {
                      "SafeUiAction.Run(() => SendCurrentPromptAsync(null), OnStudioActionError)",
@@ -84,7 +85,9 @@ public class PlcAiStudioWiringTests
                      "_modelScene.Build(asset.ModelSpec ?? fallbackSpec)",
                      "_modelScene.ApplyState(state)",
                      "new PlcLocalTimeline(asset.Result)",
-                     "private void OnStudioWindowClosed(object? sender, EventArgs e)",
+                     "public partial class PlcAiStudioView : UserControl, IWorkspacePage",
+                     "public void OnPageOpened()",
+                     "public void OnPageClosed()",
                      "private void OnStudioRendererLoaded()",
                      "AddChatBubble(\"assistant\", LocalizationService.Instance[\"PlcStudioWelcome\"])"
                  })

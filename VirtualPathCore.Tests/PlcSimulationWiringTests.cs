@@ -39,15 +39,17 @@ public class PlcSimulationWiringTests
 
         string mainCode = Read("VirtualPathCore", "Views", "MainWindow.axaml.cs");
         Assert.Contains("private void OpenPlcSimulation(object? sender, RoutedEventArgs e)", mainCode);
-        Assert.Contains("new PlcSimulationWindow()", mainCode);
+        Assert.Contains("OpenToolTab(\"plc-simulation\", \"ToolPlcSimulation\", \"IconPlay\", () => new PlcSimulationView())", mainCode);
+        Assert.DoesNotContain("new PlcSimulationWindow()", mainCode);
     }
 
     [Fact]
-    public void PlcSimulationWindow_HostsRendererAndRoutesAsyncWorkThroughSafeUiAction()
+    public void PlcSimulationView_HostsRendererAndRoutesAsyncWorkThroughSafeUiAction()
     {
-        string xaml = Read("VirtualPathCore", "Views", "PlcSimulationWindow.axaml");
+        string xaml = Read("VirtualPathCore", "Views", "PlcSimulationView.axaml");
+        Assert.Contains("<UserControl", xaml);
         Assert.Contains("<opengl:Renderer x:Name=\"PlcRenderer\"/>", xaml);
-        Assert.Contains("Opened=\"OnPlcWindowOpened\"", xaml);
+        Assert.DoesNotContain("Opened=", xaml);
         Assert.Contains("Click=\"OnPlcRun\"", xaml);
         Assert.Contains("Click=\"OnPlcRefreshExamples\"", xaml);
         Assert.Contains("Click=\"OnPlcPlayPause\"", xaml);
@@ -56,10 +58,12 @@ public class PlcSimulationWiringTests
         Assert.Contains("ValueChanged=\"OnPlcTimelineChanged\"", xaml);
         Assert.Contains("SelectionChanged=\"OnPlcSpeedChanged\"", xaml);
 
-        string code = Read("VirtualPathCore", "Views", "PlcSimulationWindow.axaml.cs");
+        string code = Read("VirtualPathCore", "Views", "PlcSimulationView.axaml.cs");
         Assert.Contains("SafeUiAction.Run(() => LoadExamplesAsync(autoRun: true), OnPlcActionError)", code);
         Assert.Contains("SafeUiAction.Run(RunSelectedAsync, OnPlcActionError)", code);
-        Assert.Contains("private void OnPlcWindowClosed(object? sender, EventArgs e)", code);
+        Assert.Contains("public partial class PlcSimulationView : UserControl, IWorkspacePage", code);
+        Assert.Contains("public void OnPageOpened()", code);
+        Assert.Contains("public void OnPageClosed()", code);
         Assert.Contains("private void OnPlcRendererLoaded()", code);
         Assert.DoesNotContain("async void", code);
         Assert.DoesNotContain(".Wait()", code);

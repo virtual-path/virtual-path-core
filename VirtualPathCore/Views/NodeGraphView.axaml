@@ -1,22 +1,13 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:VirtualPathCore.Helpers"
         xmlns:controls="using:VirtualPathCore.Controls"
-        xmlns:components="clr-namespace:VirtualPathCore.Views.Components"
-        x:Class="VirtualPathCore.Views.NodeGraphWindow"
-        Title="{DynamicResource NgTitle}"
-        Icon="/Assets/AppIcon.png"
-        Width="1180" Height="720"
-        MinWidth="860" MinHeight="520"
+        x:Class="VirtualPathCore.Views.NodeGraphView"
         Background="{DynamicResource WindowBgBrush}"
-        WindowStartupLocation="CenterOwner"
-        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
-        ExtendClientAreaTitleBarHeightHint="-1">
-    <Grid RowDefinitions="Auto,Auto,*,Auto">
-        <components:DialogTitleBar Grid.Row="0" Title="{DynamicResource NgTitle}"/>
-
+        Focusable="True">
+    <Grid RowDefinitions="Auto,*,Auto">
         <!-- Toolbar -->
-        <Border Grid.Row="1" Background="{DynamicResource ToolbarBgBrush}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Background="{DynamicResource ToolbarBgBrush}" BorderThickness="0,0,0,1"
                 BorderBrush="{DynamicResource DividerBrush}" Padding="10,7">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <WrapPanel Grid.Column="0" Orientation="Horizontal">
@@ -108,7 +99,7 @@
         </Border>
 
         <!-- Body: palette | canvas | inspector -->
-        <Grid Grid.Row="2" ColumnDefinitions="208,*,276">
+        <Grid Grid.Row="1" ColumnDefinitions="208,*,276">
             <!-- Node palette -->
             <Border Grid.Column="0" Background="{DynamicResource SidebarBgBrush}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerBrush}">
                 <Grid RowDefinitions="Auto,Auto,*">
@@ -142,8 +133,8 @@
         </Grid>
 
         <!-- Footer hint -->
-        <Border Grid.Row="3" Background="{DynamicResource PanelBgBrush}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}" Padding="12,6">
+        <Border Grid.Row="2" Background="{DynamicResource PanelBgBrush}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}" Padding="12,6">
             <TextBlock Text="{DynamicResource NgHintPanZoom}" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         </Border>
     </Grid>
-</Window>
+</UserControl>

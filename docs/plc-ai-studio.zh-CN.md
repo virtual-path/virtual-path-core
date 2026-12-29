@@ -1,6 +1,6 @@
 # AI PLC 仿真工作室
 
-**工具 → AI PLC 仿真工作室** 打开 `PlcAiStudioWindow`：由 AI Agent 根据自然语言描述生成 PLC 参数表、梯形图场景和
+**工具 → AI PLC 仿真工作室** 在主窗口标签栏中以 `PlcAiStudioView` 页面标签打开（与 **场景** 标签并列）：由 AI Agent 根据自然语言描述生成 PLC 参数表、梯形图场景和
 程序化三维数字孪生模型，在 Core 内置的确定性仿真器上运行，并按仿真轨迹驱动生成的三维模型实时联动。整个功能**不预制任何
 场景**：没有内置场景库，所有节点和梯形图都来自 Agent 响应（可选的“离线演示规划器”同样会根据提示词和所选厂商配置动态
 组合场景与模型）。同一套参数目录、仿真器、AI Agent 与生成模型库也通过本机回环 HTTP API 提供给第三方工具调用。
@@ -18,7 +18,7 @@
 | 三维场景构建 | `Services/Plc/PlcModelSceneBuilder.cs` |
 | 会话/持久化 | `Services/Plc/PlcStudioStore.cs`、`Services/Plc/PlcAssetLibrary.cs`、`Services/Plc/PlcStudioRuntime.cs` |
 | 第三方 HTTP API | `Services/Plc/PlcThirdPartyApiServer.cs` |
-| 窗口 | `Views/PlcAiStudioWindow.axaml(.cs)`；由 **工具 → AI PLC 仿真工作室** 打开（`AppMenu`、`MainWindow.axaml.cs`） |
+| 工作区页面 | `Views/PlcAiStudioView.axaml(.cs)`（`UserControl`、`IWorkspacePage`）；由 **工具 → AI PLC 仿真工作室** 作为内嵌标签页打开（`AppMenu`、`MainWindow.axaml.cs`） |
 | 测试 | `PlcVendorCatalogTests`、`PlcLocalSimulatorTests`、`PlcAgentServiceTests`、`PlcModelSceneBuilderTests`、`PlcStudioStoreAndTimelineTests`、`PlcThirdPartyApiServerTests`、`PlcAiStudioWiringTests` |
 
 ## 1. 内置 PLC 厂商配置
@@ -88,6 +88,7 @@ Agent 生成的配置来源记为 `ai`，通过 API 提交的记为 `third-party
   `PlcModelSpecNormalizer` 会修复非法值（裁剪、`cube`→`box` 等别名、丢弃非法绑定）并记录提示；`PlcModelSceneBuilder`
   用 `MeshBuilder` 在工作室工作台上程序化生成每个节点（地面 Y = -0.9，台面 Y = 0），沿用闭环 PLC 场景的灯光风格，节点带
   `DynamicTransform` 标记，并由 `PlcLocalTimeline` 驱动显隐/自发光/旋转。
+- **内嵌标签页**：工作室作为整页工作区标签由 `MainWindow` 承载，与场景编辑器及其他工具页面（节点图、虚拟相机、工业场景、PLC 场景模拟）并列：点击工具菜单会打开或激活对应标签页，顶部标签栏直接切换页面，不再弹出独立系统窗口；点击标签上的 × 关闭页面（无工具标签时自动回到场景）。切换标签会保留对话历史、生成资产、参数编辑与三维状态。
 - **工作室流程**：对话面板（快捷提示、Enter 发送 / Shift+Enter 换行、生成中气泡、摘要行：厂商、场景、模型、接通输出、
   提示）；**参数与运行** 页可选择任意配置、修改时长与所有参数，按配置范围校验后重新仿真、更新资产并回放三维模型；底栏
   提供重新开始/播放暂停/拖动时间线/倍速；左键旋转、右键平移、滚轮缩放。

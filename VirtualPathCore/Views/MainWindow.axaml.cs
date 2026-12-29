@@ -41,7 +41,18 @@ namespace VirtualPathCore.Views
         private bool _syncingSelection;
         private bool _syncingPlantSelection;
         private MainViewModel? _subscribedVm;
-        private NodeGraphWindow? _nodeGraphWindow;
+
+        private sealed class WorkspaceTab
+        {
+            public string Id = "";
+            public string TitleKey = "";
+            public string IconKey = "";
+            public Control Page = null!;
+            public bool Opened;
+        }
+
+        private readonly List<WorkspaceTab> _workspaceTabs = new();
+        private string _activeWorkspaceTabId = "scene";
 
         private double _lastNormalX = double.NaN;
         private double _lastNormalY = double.NaN;
@@ -84,6 +95,7 @@ namespace VirtualPathCore.Views
             MainViewControl.RendererReady += NotifyRendererReady;
             if (MainViewControl.IsRendererReady)
                 NotifyRendererReady();
+            RebuildWorkspaceTabs();
         }
 
         private void OnLanguageChanged()
@@ -91,6 +103,7 @@ namespace VirtualPathCore.Views
             UpdateMaximizeButton();
             UpdateToolbarToggle();
             UpdatePaneChrome();
+            RebuildWorkspaceTabs();
         }
 
         private void OnMenuCollapsedChanged(object? sender, EventArgs e)
@@ -259,6 +272,8 @@ namespace VirtualPathCore.Views
             int activeSidebarTab = DataContext is MainViewModel activeVm && activeVm.IsPlantSidebarTab ? 1 : 0;
             // SaveWorkspaceLayout also persists the user-resized sidebar / inspector widths.
             App.SettingsService?.SaveWorkspaceLayout(_layout, activeSidebarTab);
+
+            CloseAllWorkspaceTabs();
 
             // Release the editor last: stops animation / autosave / playback timers and unsubscribes from the
             // singleton services so nothing keeps ticking or mutating the closed window's view model.
@@ -865,6 +880,10 @@ namespace VirtualPathCore.Views
         private void OnKeyDown(object? sender, KeyEventArgs e)
         {
             if (DataContext is not MainViewModel vm) return;
+            // Tool pages own their keyboard gestures (Delete, Ctrl+Z/C/V, Escape, ...) while active;
+            // only application-level Ctrl shortcuts (save/open/settings) still bubble to the window.
+            if (_activeWorkspaceTabId != "scene" && e.KeyModifiers != KeyModifiers.Control)
+                return;
             // Route by the actually focused element (covers inner text boxes of composite controls) and fall
             // back to the event source. Typing and text-editing shortcuts inside editable controls are never
             // hijacked; only safe save shortcuts pass through while a text box has focus.
@@ -1002,41 +1021,241 @@ namespace VirtualPathCore.Views
             }
         }
 
+        // ---- In-app workspace tabs (Scene + tool pages) ----------------------------------------------------------
+
+        private const string SceneTabId = "scene";
+
         private void OpenVirtualCamera(object? sender, RoutedEventArgs e)
-        {
-            var window = new VirtualCameraWindow { DataContext = DataContext };
-            window.Show(this);
-        }
+            => OpenToolTab("virtual-camera", "ToolVirtualCamera", "IconCamera", () => new VirtualCameraView());
 
         private void OpenNodeGraph(object? sender, RoutedEventArgs e)
-        {
-            if (_nodeGraphWindow != null)
-            {
-                _nodeGraphWindow.Activate();
-                return;
-            }
-            _nodeGraphWindow = new NodeGraphWindow { DataContext = DataContext };
-            _nodeGraphWindow.Closed += (_, _) => _nodeGraphWindow = null;
-            _nodeGraphWindow.Show(this);
-        }
+            => OpenToolTab("node-graph", "ToolNodeGraph", "IconNodes", () => new NodeGraphView());
 
         private void OpenIndustrialScene(object? sender, RoutedEventArgs e)
-        {
-            var window = new IndustrialSceneWindow { DataContext = DataContext };
-            window.Show(this);
-        }
+            => OpenToolTab("industrial-scene", "ToolIndustrialScene", "IconFactory", () => new IndustrialSceneView());
 
         private void OpenPlcSimulation(object? sender, RoutedEventArgs e)
-        {
-            var window = new PlcSimulationWindow();
-            window.Show(this);
-        }
+            => OpenToolTab("plc-simulation", "ToolPlcSimulation", "IconPlay", () => new PlcSimulationView());
 
         private void OpenPlcAiStudio(object? sender, RoutedEventArgs e)
+            => OpenToolTab("plc-ai-studio", "ToolPlcAiStudio", "IconSliders", () => new PlcAiStudioView());
+
+        private void OpenToolTab(string id, string titleKey, string iconKey, Func<Control> pageFactory)
         {
-            var window = new PlcAiStudioWindow();
-            window.Show(this);
+            if (_workspaceTabs.FirstOrDefault(t => t.Id == id) is { } existing)
+            {
+                ActivateWorkspaceTab(existing.Id);
+                return;
+            }
+            Control page = pageFactory();
+            page.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+            page.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch;
+            page.IsVisible = false;
+            var tab = new WorkspaceTab { Id = id, TitleKey = titleKey, IconKey = iconKey, Page = page };
+            _workspaceTabs.Add(tab);
+            ToolPageLayer.Children.Add(page);
+            ActivateWorkspaceTab(id);
         }
+
+        private void ActivateWorkspaceTab(string id)
+        {
+            WorkspaceTab? target = id == SceneTabId ? null : _workspaceTabs.FirstOrDefault(t => t.Id == id);
+            string resolved = target?.Id ?? SceneTabId;
+            if (_activeWorkspaceTabId != resolved)
+            {
+                WorkspaceTab? previous = _workspaceTabs.FirstOrDefault(t => t.Id == _activeWorkspaceTabId);
+                if (previous?.Page is IWorkspacePage previousPage)
+                    previousPage.OnPageHidden();
+            }
+            _activeWorkspaceTabId = resolved;
+            bool sceneActive = resolved == SceneTabId;
+            ToolPagesHost.IsVisible = !sceneActive;
+            foreach (WorkspaceTab tab in _workspaceTabs)
+            {
+                bool active = tab.Id == resolved;
+                tab.Page.IsVisible = active;
+                if (!active || tab.Page is not IWorkspacePage page)
+                    continue;
+                bool firstOpen = !tab.Opened;
+                tab.Opened = true;
+                if (firstOpen)
+                    page.OnPageOpened();
+                page.OnPageShown();
+            }
+            RebuildWorkspaceTabs();
+        }
+
+        private void CloseWorkspaceTab(string id)
+        {
+            WorkspaceTab? tab = _workspaceTabs.FirstOrDefault(t => t.Id == id);
+            if (tab == null)
+                return;
+            int index = _workspaceTabs.IndexOf(tab);
+            bool wasActive = _activeWorkspaceTabId == id;
+            if (tab.Page is IWorkspacePage page)
+            {
+                try
+                {
+                    if (wasActive)
+                        page.OnPageHidden();
+                    page.OnPageClosed();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[MainWindow] Closing tool tab '{id}' failed: {ex.Message}");
+                }
+            }
+            ToolPageLayer.Children.Remove(tab.Page);
+            _workspaceTabs.RemoveAt(index);
+            if (wasActive)
+            {
+                string next = _workspaceTabs.Count == 0
+                    ? SceneTabId
+                    : _workspaceTabs[Math.Min(index, _workspaceTabs.Count - 1)].Id;
+                _activeWorkspaceTabId = SceneTabId;
+                ActivateWorkspaceTab(next);
+            }
+            else
+            {
+                RebuildWorkspaceTabs();
+            }
+        }
+
+        private void CloseAllWorkspaceTabs()
+        {
+            foreach (WorkspaceTab tab in _workspaceTabs.ToList())
+            {
+                if (tab.Page is not IWorkspacePage page)
+                    continue;
+                try
+                {
+                    if (_activeWorkspaceTabId == tab.Id)
+                        page.OnPageHidden();
+                    page.OnPageClosed();
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[MainWindow] Closing tool tab '{tab.Id}' during shutdown failed: {ex.Message}");
+                }
+            }
+            ToolPageLayer.Children.Clear();
+            _workspaceTabs.Clear();
+            _activeWorkspaceTabId = SceneTabId;
+            ToolPagesHost.IsVisible = false;
+        }
+
+        private void RebuildWorkspaceTabs()
+        {
+            if (WorkspaceTabItems == null)
+                return;
+            WorkspaceTabItems.Children.Clear();
+            AddWorkspaceTabVisual(SceneTabId, "WorkspaceTabScene", "IconCube", closeable: false);
+            foreach (WorkspaceTab tab in _workspaceTabs)
+                AddWorkspaceTabVisual(tab.Id, tab.TitleKey, tab.IconKey, closeable: true);
+        }
+
+        private void AddWorkspaceTabVisual(string id, string titleKey, string iconKey, bool closeable)
+        {
+            var loc = LocalizationService.Instance;
+            bool active = _activeWorkspaceTabId == id;
+            string title = loc[titleKey];
+            var content = new StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal,
+                Spacing = 6,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
+            Geometry? iconGeometry = FindGeometryResource(iconKey);
+            if (iconGeometry != null)
+            {
+                content.Children.Add(new LineIcon
+                {
+                    Data = iconGeometry,
+                    Width = 13,
+                    Height = 13,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    Foreground = WorkspaceBrush(active ? "AccentBlueBrush" : "TextSecondaryBrush", active ? "#2563EB" : "#6B7280")
+                });
+            }
+            content.Children.Add(new TextBlock
+            {
+                Text = title,
+                FontSize = 12,
+                FontWeight = active ? FontWeight.SemiBold : FontWeight.Normal,
+                Foreground = WorkspaceBrush(active ? "TextPrimaryBrush" : "TextSecondaryBrush", "#111827"),
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            });
+            var header = new Button
+            {
+                Classes = { "tool" },
+                Height = 28,
+                MinHeight = 28,
+                Padding = new Thickness(closeable ? 8 : 10, 0, closeable ? 3 : 10, 0),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Content = content,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
+            ToolTip.SetTip(header, title);
+            AutomationProperties.SetName(header, title);
+            header.Click += (_, _) => ActivateWorkspaceTab(id);
+
+            var row = new StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal,
+                Spacing = 0,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            };
+            row.Children.Add(header);
+            if (closeable)
+            {
+                string closeLabel = loc["WorkspaceCloseTab"];
+                Geometry? closeGeometry = FindGeometryResource("IconClose");
+                var close = new Button
+                {
+                    Classes = { "tool" },
+                    Width = 22,
+                    Height = 22,
+                    MinHeight = 22,
+                    Padding = new Thickness(0),
+                    Background = Brushes.Transparent,
+                    BorderThickness = new Thickness(0),
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    Content = closeGeometry != null
+                        ? new LineIcon
+                        {
+                            Data = closeGeometry,
+                            Width = 10,
+                            Height = 10,
+                            Foreground = WorkspaceBrush("TextSecondaryBrush", "#6B7280")
+                        }
+                        : (object)"x"
+                };
+                ToolTip.SetTip(close, closeLabel);
+                AutomationProperties.SetName(close, closeLabel);
+                close.Click += (_, _) => CloseWorkspaceTab(id);
+                row.Children.Add(close);
+            }
+
+            var pill = new Border
+            {
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(2, 1),
+                Background = active ? WorkspaceBrush("SelectedBgBrush", "#E5E7EB") : Brushes.Transparent,
+                BorderBrush = active ? WorkspaceBrush("AccentBlueBrush", "#2563EB") : Brushes.Transparent,
+                BorderThickness = new Thickness(1),
+                Child = row
+            };
+            WorkspaceTabItems.Children.Add(pill);
+        }
+
+        private static Geometry? FindGeometryResource(string key)
+            => Application.Current?.TryFindResource(key, out object? value) == true ? value as Geometry : null;
+
+        private static IBrush WorkspaceBrush(string key, string fallbackHex)
+            => Application.Current?.TryFindResource(key, out object? value) == true && value is IBrush brush
+                ? brush
+                : new SolidColorBrush(Color.Parse(fallbackHex));
 
         private void OpenSettings(object? sender, RoutedEventArgs e)
         {
