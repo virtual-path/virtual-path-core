@@ -52,9 +52,12 @@
 
                 <!-- Pane toggles & settings live in the title bar to keep the toolbar on one row -->
                 <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <Button x:Name="ToolbarExpandButton" Classes="tool" Padding="7,0" IsVisible="False" Click="ToggleToolbar"
-                            ToolTip.Tip="{DynamicResource TipToolbarExpand}" AutomationProperties.Name="{DynamicResource TipToolbarExpand}">
-                        <helpers:LineIcon Data="{StaticResource IconChevronDown}" Width="13" Height="13"/>
+                    <Button x:Name="ToolbarPaneToggle" Classes="tool" Padding="7,0" Click="ToggleToolbar"
+                            ToolTip.Tip="{DynamicResource TipToolbarCollapse}" AutomationProperties.Name="{DynamicResource TipToolbarCollapse}">
+                        <Grid Width="14" Height="14">
+                            <helpers:LineIcon x:Name="ToolbarToggleChevronUp" Data="{StaticResource IconChevronUp}" Width="14" Height="14"/>
+                            <helpers:LineIcon x:Name="ToolbarToggleChevronDown" Data="{StaticResource IconChevronDown}" Width="14" Height="14" IsVisible="False"/>
+                        </Grid>
                     </Button>
                     <ToggleButton x:Name="ScenePaneToggle" Classes="tool" AutomationProperties.Name="{DynamicResource ToolScene}" IsChecked="True" Click="ToggleSidebar" ToolTip.Tip="{DynamicResource TipScenePane}">
                         <helpers:LineIcon Data="{StaticResource IconPanelLeft}" Width="14" Height="14"/>
@@ -99,7 +102,7 @@
         <!-- ===== Toolbar (compact single row, collapsible — the whole border hides so no empty band remains) ===== -->
         <Border x:Name="ToolbarBorder" Grid.Row="2" Grid.ColumnSpan="4" Background="{DynamicResource ToolbarBgBrush}" Padding="10,8,10,4"
                 BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerBrush}">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <Grid ColumnDefinitions="*" ColumnSpacing="4">
                 <WrapPanel x:Name="ToolbarContent" Grid.Column="0" Orientation="Horizontal">
                     <!-- History + transform gizmo -->
                     <Border Classes="toolgroup" Margin="0,0,6,4" IsEnabled="{Binding IsEditingEnabled}">
@@ -282,13 +285,6 @@
                     </Border>
                 </WrapPanel>
 
-                <Button x:Name="ToolbarCollapseButton" Grid.Column="1" Classes="tool" Padding="7,0" VerticalAlignment="Top"
-                        Click="ToggleToolbar" ToolTip.Tip="{DynamicResource TipToolbarCollapse}" AutomationProperties.Name="{DynamicResource TipToolbarCollapse}">
-                    <Grid Width="14" Height="14">
-                        <helpers:LineIcon x:Name="ToolbarChevronUp" Data="{StaticResource IconChevronUp}" Width="14" Height="14"/>
-                        <helpers:LineIcon x:Name="ToolbarChevronDown" Data="{StaticResource IconChevronDown}" Width="14" Height="14" IsVisible="False"/>
-                    </Grid>
-                </Button>
             </Grid>
         </Border>
 
@@ -296,9 +292,15 @@
         <Border x:Name="SidebarBorder" Grid.Row="3" Grid.Column="0" Background="{DynamicResource SidebarBgBrush}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerBrush}">
             <Grid RowDefinitions="Auto,*">
                 <!-- Sidebar tabs: Scene | Plant + collapse-sidebar control -->
-                <Border Grid.Row="0" Padding="10,8,8,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-                        <Border Grid.Column="0" Classes="tab-track">
+                <Border Grid.Row="0" Padding="8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <!-- Stable anchor: identical size/offset to SidebarExpandButton on the collapsed rail. -->
+                        <Button x:Name="SidebarCollapseButton" Grid.Column="0" Classes="icon" Width="30" Height="30" MinHeight="30" Padding="0"
+                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                Click="CollapseSidebar" ToolTip.Tip="{DynamicResource TipSidebarCollapse}" AutomationProperties.Name="{DynamicResource TipSidebarCollapse}">
+                            <helpers:LineIcon Data="{StaticResource IconChevronLeft}" Width="13" Height="13"/>
+                        </Button>
+                        <Border Grid.Column="1" Classes="tab-track">
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
                                 <ToggleButton x:Name="SidebarSceneTab" Grid.Column="0" Classes="inspector-tab" Tag="0" Click="OnSidebarTabClick"
                                               Content="{DynamicResource TabScene}" AutomationProperties.Name="{DynamicResource TabScene}"
@@ -308,15 +310,12 @@
                                               IsChecked="{Binding IsPlantSidebarTab, Mode=OneWay}"/>
                             </Grid>
                         </Border>
-                        <Button x:Name="SidebarCollapseButton" Grid.Column="1" Classes="icon" Width="26" Height="30" MinHeight="30" Padding="0"
-                                Click="CollapseSidebar" ToolTip.Tip="{DynamicResource TipSidebarCollapse}" AutomationProperties.Name="{DynamicResource TipSidebarCollapse}">
-                            <helpers:LineIcon Data="{StaticResource IconChevronLeft}" Width="13" Height="13"/>
-                        </Button>
                     </Grid>
                 </Border>
 
-                <!-- Scene tab: scene hierarchy + quick tools -->
-                <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding IsSceneSidebarTab}" IsEnabled="{Binding IsEditingEnabled}">
+                <!-- Scene tab: scene hierarchy + quick tools. Top-anchored accordion: Scene header (fixed) |
+                     Quick Tools header (fixed, content expands downward) | tree (fills) | selection actions (bottom). -->
+                <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding IsSceneSidebarTab}" IsEnabled="{Binding IsEditingEnabled}">
                 <!-- Scene header -->
                 <Border Grid.Row="0" Padding="8,10,10,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}">
                     <Grid ColumnDefinitions="Auto,*,Auto">
@@ -344,8 +343,8 @@
                     </Grid>
                 </Border>
 
-                <!-- Collapsible scene tree -->
-                <Grid x:Name="SceneTreeSection" Grid.Row="1" RowDefinitions="Auto,*">
+                <!-- Collapsible scene tree (star row keeps Quick Tools and actions anchored) -->
+                <Grid x:Name="SceneTreeSection" Grid.Row="2" RowDefinitions="Auto,*">
                     <Grid Grid.Row="0" Margin="12,10,12,8">
                         <TextBox x:Name="SceneSearchBox" Text="{Binding SearchFilter}" PlaceholderText="{DynamicResource SearchWatermark}"
                                  FontSize="12" Padding="30,6,34,6" Height="34" KeyDown="OnSearchKeyDown"/>
@@ -408,8 +407,9 @@
                                IsVisible="{Binding HasNoSearchResults}" IsHitTestVisible="False"/>
                 </Grid>
 
-                <!-- Collapsible quick tools -->
-                <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}">
+                <!-- Collapsible quick tools: header and content share a top-anchored auto row; collapsing content
+                     never moves the header (the star tree row below absorbs the freed height). -->
+                <Border Grid.Row="1" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}">
                     <StackPanel>
                         <Grid Margin="8,8,10,6" ColumnDefinitions="Auto,*,Auto">
                             <ToggleButton x:Name="ToolsSectionToggle" Grid.Column="0" Classes="tool" Width="26" Padding="0" IsChecked="True"
@@ -481,8 +481,9 @@
                 </Border>
                 </Grid>
 
-                <!-- Plant tab: plant explorer + equipment library browser (both sections collapsible) -->
-                <Grid x:Name="PlantTabGrid" Grid.Row="1" RowDefinitions="Auto,*,Auto,*" IsVisible="{Binding IsPlantSidebarTab}" IsEnabled="{Binding IsEditingEnabled}">
+                <!-- Plant tab: plant explorer + equipment library browser (both sections collapsible).
+                     The 3:2 star tracks stay fixed so collapsed content never shifts the section headers. -->
+                <Grid x:Name="PlantTabGrid" Grid.Row="1" RowDefinitions="Auto,3*,Auto,2*" IsVisible="{Binding IsPlantSidebarTab}" IsEnabled="{Binding IsEditingEnabled}">
                     <!-- Header with plant hierarchy collapse toggle -->
                     <Border Grid.Row="0" Padding="8,10,10,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}">
                         <Grid ColumnDefinitions="Auto,*,Auto">
@@ -679,8 +680,8 @@
         <!-- ===== Slim expand rail shown at the left edge of the viewport while the sidebar is hidden ===== -->
         <Border x:Name="SidebarRail" Grid.Row="3" Grid.Column="1" Background="{DynamicResource SidebarBgBrush}"
                 BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerBrush}" IsVisible="False">
-            <Button x:Name="SidebarExpandButton" Classes="icon" Width="22" Height="34" MinHeight="34" Padding="0" Margin="0,10,0,0"
-                    HorizontalAlignment="Center" VerticalAlignment="Top" Click="ExpandSidebarFromRail"
+            <Button x:Name="SidebarExpandButton" Classes="icon" Width="30" Height="30" MinHeight="30" Padding="0" Margin="8,8,0,0"
+                    HorizontalAlignment="Left" VerticalAlignment="Top" Click="ExpandSidebarFromRail"
                     ToolTip.Tip="{DynamicResource TipSidebarExpand}" AutomationProperties.Name="{DynamicResource TipSidebarExpand}">
                 <helpers:LineIcon Data="{StaticResource IconChevronRight}" Width="13" Height="13"/>
             </Button>

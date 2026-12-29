@@ -33,8 +33,11 @@ public sealed class WorkspaceLayoutState
     /// <summary>Default (wide / regular tier) inspector width; also the reset value for the user preference.</summary>
     public const double WideInspectorWidth = 328;
     public const double CompactInspectorWidth = 300;
-    /// <summary>Width of the slim expand rail shown at the left edge of the viewport while the sidebar is hidden.</summary>
-    public const double SidebarRailWidth = 24;
+    /// <summary>
+    /// Width of the collapsed sidebar rail. 8 px left offset + 30 px toggle button + 8 px right offset so the
+    /// expand button on the rail occupies exactly the same coordinates as the sidebar's collapse button.
+    /// </summary>
+    public const double SidebarRailWidth = 46;
 
     /// <summary>Drag / restore clamp for the sidebar width (normal tiers).</summary>
     public const double MinSidebarWidth = 200;

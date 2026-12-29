@@ -336,9 +336,15 @@ public class UiWiringTests
             main.IndexOf("x:Name=\"InspectorResizeGrip\"", StringComparison.Ordinal) > main.IndexOf("x:Name=\"PropertiesBorder\"", StringComparison.Ordinal),
             "InspectorResizeGrip must be declared after PropertiesBorder so it sits on top for hit-testing.");
         Assert.Contains("x:Name=\"ToolbarBorder\"", main);
-        Assert.Contains("x:Name=\"ToolbarExpandButton\"", main);
+        Assert.Contains("x:Name=\"ToolbarPaneToggle\"", main);
+        Assert.Contains("x:Name=\"ToolbarToggleChevronUp\"", main);
+        Assert.Contains("x:Name=\"ToolbarToggleChevronDown\"", main);
         Assert.Contains("ToolbarBorder.IsVisible = visible", mainCode);
-        Assert.Contains("ToolbarExpandButton.IsVisible = !visible", mainCode);
+        Assert.Contains("ToolbarToggleChevronUp.IsVisible = visible", mainCode);
+        Assert.Contains("ToolbarToggleChevronDown.IsVisible = !visible", mainCode);
+        Assert.Contains("ToolbarPaneToggle.IsVisible = true", mainCode);
+        Assert.DoesNotContain("ToolbarCollapseButton", main);
+        Assert.DoesNotContain("ToolbarCollapseButton", mainCode);
         Assert.Equal(2, Regex.Matches(main, "Cursor=\"SizeWestEast\"").Count);
         Assert.Equal(2, Regex.Matches(main, "Focusable=\"True\"").Count);
         Assert.Contains("AutomationProperties.Name=\"{DynamicResource ResizeSidebarName}\"", main);
