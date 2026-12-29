@@ -1530,18 +1530,18 @@ namespace VirtualPathCore.Views
         private void ApplyToolbarVisibility()
         {
             bool visible = _layout.ToolbarVisible;
-            // Hide the whole toolbar border so its Auto grid row collapses to zero height; a small expand
-            // button in the title bar takes over while the toolbar is hidden (no empty band below the title bar).
+            // Hide the whole toolbar border so its Auto grid row collapses to zero height. The toggle lives in a
+            // fixed title-bar slot and never moves: its chevron and tooltip flip between collapse / expand.
             if (ToolbarBorder != null)
                 ToolbarBorder.IsVisible = visible;
             if (ToolbarContent != null)
                 ToolbarContent.IsVisible = visible;
-            if (ToolbarChevronUp != null)
-                ToolbarChevronUp.IsVisible = visible;
-            if (ToolbarChevronDown != null)
-                ToolbarChevronDown.IsVisible = !visible;
-            if (ToolbarExpandButton != null)
-                ToolbarExpandButton.IsVisible = !visible;
+            if (ToolbarToggleChevronUp != null)
+                ToolbarToggleChevronUp.IsVisible = visible;
+            if (ToolbarToggleChevronDown != null)
+                ToolbarToggleChevronDown.IsVisible = !visible;
+            if (ToolbarPaneToggle != null)
+                ToolbarPaneToggle.IsVisible = true;
             UpdateToolbarToggle();
         }
 
@@ -1549,15 +1549,10 @@ namespace VirtualPathCore.Views
         {
             var L = LocalizationService.Instance;
             string key = _layout.ToolbarVisible ? "TipToolbarCollapse" : "TipToolbarExpand";
-            if (ToolbarCollapseButton != null)
+            if (ToolbarPaneToggle != null)
             {
-                ToolTip.SetTip(ToolbarCollapseButton, L[key]);
-                AutomationProperties.SetName(ToolbarCollapseButton, L[key]);
-            }
-            if (ToolbarExpandButton != null)
-            {
-                ToolTip.SetTip(ToolbarExpandButton, L["TipToolbarExpand"]);
-                AutomationProperties.SetName(ToolbarExpandButton, L["TipToolbarExpand"]);
+                ToolTip.SetTip(ToolbarPaneToggle, L[key]);
+                AutomationProperties.SetName(ToolbarPaneToggle, L[key]);
             }
         }
 
@@ -1613,16 +1608,8 @@ namespace VirtualPathCore.Views
                 PlantTreeSection.IsVisible = plantOpen;
             if (PlantLibrarySection != null)
                 PlantLibrarySection.IsVisible = libraryOpen;
-            if (PlantTabGrid != null && PlantTabGrid.RowDefinitions.Count >= 4)
-            {
-                // Both sections share the remaining height (3:2 so the hierarchy keeps the larger share); a
-                // collapsed section releases its row so the other one takes all the space, and a very short
-                // sidebar shrinks the library list instead of letting the hierarchy overlay it.
-                PlantTabGrid.RowDefinitions[1].Height = !plantOpen ? new GridLength(0)
-                    : libraryOpen ? new GridLength(3, GridUnitType.Star) : new GridLength(1, GridUnitType.Star);
-                PlantTabGrid.RowDefinitions[3].Height = !libraryOpen ? new GridLength(0)
-                    : plantOpen ? new GridLength(2, GridUnitType.Star) : new GridLength(1, GridUnitType.Star);
-            }
+            // PlantTabGrid keeps its fixed 3:2 star tracks: collapsing a section hides only its content, so the
+            // hierarchy / library toggle headers always stay at the same positions (the freed area stays blank).
             if (PlantSectionToggle != null)
                 PlantSectionToggle.IsChecked = plantOpen;
             if (PlantChevronDown != null)

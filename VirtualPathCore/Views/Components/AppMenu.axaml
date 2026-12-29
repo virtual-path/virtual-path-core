@@ -9,6 +9,25 @@
          from TopMenu at open time (see AppMenu.axaml.cs), so both modes always show the same items, commands,
          enabled states, separators and input gestures. -->
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+        <!-- Stable menu-bar anchor: collapse / open / expand live in the same fixed slot before the menu items,
+             so collapsing the text menu never moves the control you need to reopen it. -->
+        <Grid Width="56" ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
+            <Button x:Name="MenuCollapseButton" Grid.Column="0" Classes="tool" Padding="6,0" VerticalAlignment="Center"
+                    Click="CollapseMenuClick" ToolTip.Tip="{DynamicResource TipMenuCollapse}"
+                    AutomationProperties.Name="{DynamicResource TipMenuCollapse}">
+                <helpers:LineIcon Data="{StaticResource IconChevronUp}" Width="12" Height="12"/>
+            </Button>
+            <Button x:Name="MenuHamburgerButton" Grid.Column="0" Classes="tool" Padding="7,0" VerticalAlignment="Center" IsVisible="False"
+                    Click="OpenHamburgerMenu" ToolTip.Tip="{DynamicResource TipMenuOpen}"
+                    AutomationProperties.Name="{DynamicResource TipMenuOpen}">
+                <helpers:LineIcon Data="{StaticResource IconMenu}" Width="14" Height="14"/>
+            </Button>
+            <Button x:Name="MenuExpandButton" Grid.Column="1" Classes="tool" Padding="5,0" VerticalAlignment="Center" IsVisible="False"
+                    Click="ExpandMenuClick" ToolTip.Tip="{DynamicResource TipMenuExpand}"
+                    AutomationProperties.Name="{DynamicResource TipMenuExpand}">
+                <helpers:LineIcon Data="{StaticResource IconChevronDown}" Width="12" Height="12"/>
+            </Button>
+        </Grid>
         <Menu x:Name="TopMenu" Foreground="{DynamicResource TextPrimaryBrush}" Background="Transparent" BorderThickness="0"
               FontSize="13" Height="28" VerticalAlignment="Center">
             <MenuItem Header="{DynamicResource MenuFile}">
@@ -123,21 +142,5 @@
             </MenuItem>
         </Menu>
 
-        <!-- Collapse the full text menu into a compact hamburger button -->
-        <Button x:Name="MenuCollapseButton" Classes="tool" Padding="6,0" VerticalAlignment="Center"
-                Click="CollapseMenuClick" ToolTip.Tip="{DynamicResource TipMenuCollapse}"
-                AutomationProperties.Name="{DynamicResource TipMenuCollapse}">
-            <helpers:LineIcon Data="{StaticResource IconChevronUp}" Width="12" Height="12"/>
-        </Button>
-        <Button x:Name="MenuHamburgerButton" Classes="tool" Padding="7,0" VerticalAlignment="Center" IsVisible="False"
-                Click="OpenHamburgerMenu" ToolTip.Tip="{DynamicResource TipMenuOpen}"
-                AutomationProperties.Name="{DynamicResource TipMenuOpen}">
-            <helpers:LineIcon Data="{StaticResource IconMenu}" Width="14" Height="14"/>
-        </Button>
-        <Button x:Name="MenuExpandButton" Classes="tool" Padding="6,0" VerticalAlignment="Center" IsVisible="False"
-                Click="ExpandMenuClick" ToolTip.Tip="{DynamicResource TipMenuExpand}"
-                AutomationProperties.Name="{DynamicResource TipMenuExpand}">
-            <helpers:LineIcon Data="{StaticResource IconChevronDown}" Width="12" Height="12"/>
-        </Button>
     </StackPanel>
 </UserControl>
