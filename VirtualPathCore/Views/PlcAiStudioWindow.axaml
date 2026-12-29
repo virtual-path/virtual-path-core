@@ -1,0 +1,343 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:helpers="clr-namespace:VirtualPathCore.Helpers"
+        xmlns:components="clr-namespace:VirtualPathCore.Views.Components"
+        xmlns:opengl="using:VirtualPathCore.Graphics.OpenGL"
+        x:Class="VirtualPathCore.Views.PlcAiStudioWindow"
+        Title="{DynamicResource PlcStudioTitle}"
+        Width="1400" Height="880"
+        MinWidth="1120" MinHeight="720"
+        Background="{DynamicResource WindowBgBrush}"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Opened="OnStudioWindowOpened" Closed="OnStudioWindowClosed">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <components:DialogTitleBar Grid.Row="0" Title="{DynamicResource PlcStudioTitle}"/>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,430">
+            <!-- 3D viewport -->
+            <Grid Grid.Column="0" ClipToBounds="True">
+                <opengl:Renderer x:Name="StudioRenderer"/>
+
+                <Border Background="{DynamicResource GlassBgBrush}" CornerRadius="7" Padding="10,4"
+                        BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
+                        VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12,12" IsHitTestVisible="False">
+                    <TextBlock Text="{DynamicResource PlcStudioViewportBadge}" Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontSize="11" FontWeight="Medium"/>
+                </Border>
+
+                <Border Background="{DynamicResource GlassBgBrush}" CornerRadius="7" Padding="10,7"
+                        BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
+                        VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12,44,120,0" MaxWidth="560">
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="StudioModelTitle" Text="{DynamicResource PlcStudioNoModel}"
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="StudioHudText" Text="{DynamicResource PlcStudioHudEmpty}" FontFamily="Consolas"
+                                   FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="16"/>
+                    </StackPanel>
+                </Border>
+
+                <Button Click="OnStudioOpenSettings" Classes="secondary" Height="32" MinHeight="32" FontSize="12"
+                        Padding="11,0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0"
+                        AutomationProperties.Name="{DynamicResource PlcStudioOpenSettings}"
+                        ToolTip.Tip="{DynamicResource PlcStudioOpenSettings}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <helpers:LineIcon Data="{StaticResource IconSettings}" Width="13" Height="13"/>
+                        <TextBlock Text="{DynamicResource PlcStudioOpenSettings}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Border Background="{DynamicResource GlassBgBrush}" CornerRadius="7" Padding="10,5"
+                        BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
+                        VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="12,0,0,12" IsHitTestVisible="False">
+                    <TextBlock Text="{DynamicResource PlcStudioHintText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" LineHeight="16" MaxWidth="560"/>
+                </Border>
+
+                <Border x:Name="StudioEmptyPanel" Background="{DynamicResource GlassBgBrush}" CornerRadius="10" Padding="22,18"
+                        BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1" MaxWidth="480"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{DynamicResource PlcStudioEmptyTitle}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource PlcStudioEmptyHint}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" TextWrapping="Wrap" LineHeight="19" TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Model & API settings overlay -->
+                <Border x:Name="StudioSettingsPanel" IsVisible="False" Width="420"
+                        HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                        Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource HairlineBrush}"
+                        BorderThickness="1,0,0,0">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border Grid.Row="0" Padding="16,12" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{DynamicResource PlcStudioSettingsTitle}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{DynamicResource PlcStudioSettingsHint}" FontSize="11"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="16"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Click="OnStudioCloseSettings" Classes="secondary" Width="30" Height="30"
+                                        MinHeight="30" Padding="0" VerticalAlignment="Top"
+                                        AutomationProperties.Name="{DynamicResource PlcStudioCloseSettings}"
+                                        ToolTip.Tip="{DynamicResource PlcStudioCloseSettings}">
+                                    <helpers:LineIcon Data="{StaticResource IconClose}" Width="12" Height="12"/>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="16,14" Spacing="12">
+                                <Border Classes="card" Padding="13,12">
+                                    <StackPanel Spacing="7">
+                                        <TextBlock Text="{DynamicResource PlcStudioModelSection}" Classes="micro-header"/>
+                                        <TextBlock Text="{DynamicResource PlcStudioProvider}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <ComboBox x:Name="StudioProviderCombo" HorizontalAlignment="Stretch" MinHeight="32" FontSize="12"
+                                                  SelectionChanged="OnStudioProviderChanged"/>
+                                        <TextBlock Text="{DynamicResource PlcStudioBaseUrl}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                        <TextBox x:Name="StudioBaseUrlBox" FontFamily="Consolas" FontSize="12" MinHeight="32"
+                                                 PlaceholderText="{DynamicResource PlcStudioBaseUrlPlaceholder}"/>
+                                        <TextBlock Text="{DynamicResource PlcStudioModel}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                        <TextBox x:Name="StudioModelBox" FontFamily="Consolas" FontSize="12" MinHeight="32"
+                                                 PlaceholderText="{DynamicResource PlcStudioModelPlaceholder}"/>
+                                        <TextBlock Text="{DynamicResource PlcStudioApiKey}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                        <TextBox x:Name="StudioApiKeyBox" FontFamily="Consolas" FontSize="12" MinHeight="32"
+                                                 PasswordChar="●"
+                                                 PlaceholderText="{DynamicResource PlcStudioApiKeyPlaceholder}"/>
+                                        <TextBlock Text="{DynamicResource PlcStudioApiKeyHint}" FontSize="10.5"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="15"/>
+                                        <Grid ColumnDefinitions="*,96" ColumnSpacing="8" Margin="0,3,0,0">
+                                            <TextBlock Text="{DynamicResource PlcStudioTemperature}" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StudioTemperatureBox" Grid.Column="1" FontFamily="Consolas" FontSize="12"
+                                                     MinHeight="32" HorizontalAlignment="Stretch"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card" Padding="13,12">
+                                    <StackPanel Spacing="7">
+                                        <TextBlock Text="{DynamicResource PlcStudioApiSection}" Classes="micro-header"/>
+                                        <CheckBox x:Name="StudioApiEnabledCheck" Content="{DynamicResource PlcStudioApiEnabled}" FontSize="12"/>
+                                        <Grid ColumnDefinitions="*,100" ColumnSpacing="8">
+                                            <TextBlock Text="{DynamicResource PlcStudioApiPort}" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="StudioApiPortBox" Grid.Column="1" FontFamily="Consolas" FontSize="12"
+                                                     MinHeight="32" HorizontalAlignment="Stretch"/>
+                                        </Grid>
+                                        <TextBlock Text="{DynamicResource PlcStudioApiToken}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBox x:Name="StudioApiTokenBox" FontFamily="Consolas" FontSize="12" MinHeight="32"/>
+                                        <TextBlock Text="{DynamicResource PlcStudioApiHint}" FontSize="10.5"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="15"/>
+                                        <Border Classes="inset" Padding="10,7">
+                                            <TextBlock x:Name="StudioApiStatusText" Text="{DynamicResource PlcStudioApiStopped}"
+                                                       FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Border Grid.Row="2" Padding="16,10,16,12" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="StudioSettingsStatus" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap" LineHeight="16" Text=""/>
+                                <WrapPanel>
+                                    <Button Click="OnStudioSaveSettings" Classes="primary" Height="32" MinHeight="32" FontSize="12"
+                                            Padding="13,0" Margin="0,0,8,6"
+                                            AutomationProperties.Name="{DynamicResource PlcStudioSaveSettings}">
+                                        <TextBlock Text="{DynamicResource PlcStudioSaveSettings}"/>
+                                    </Button>
+                                    <Button Click="OnStudioTestConnection" Classes="secondary" Height="32" MinHeight="32" FontSize="12"
+                                            Padding="11,0" Margin="0,0,8,6"
+                                            AutomationProperties.Name="{DynamicResource PlcStudioTestConnection}">
+                                        <TextBlock Text="{DynamicResource PlcStudioTestConnection}"/>
+                                    </Button>
+                                    <Button Click="OnStudioCloseSettings" Classes="secondary" Height="32" MinHeight="32" FontSize="12"
+                                            Padding="11,0" Margin="0,0,0,6"
+                                            AutomationProperties.Name="{DynamicResource PlcStudioCloseSettings}">
+                                        <TextBlock Text="{DynamicResource PlcStudioCloseSettings}"/>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Chat / parameters dock -->
+            <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource HairlineBrush}"
+                    Background="{DynamicResource PanelBgBrush}">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Border Grid.Row="0" Padding="14,12,14,10" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{DynamicResource PlcStudioChatTitle}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{DynamicResource PlcStudioSubtitle}" FontSize="11"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="16"/>
+                                </StackPanel>
+                                <TextBlock x:Name="StudioProviderBadge" Grid.Column="1" VerticalAlignment="Top" Margin="0,2,0,0"
+                                           FontFamily="Consolas" FontSize="10.5" Foreground="{DynamicResource AccentBlueBrush}"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                            </Grid>
+                            <Border Classes="tab-track" Padding="2">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                                    <ToggleButton x:Name="StudioChatTabButton" Grid.Column="0" Classes="inspector-tab"
+                                                  Content="{DynamicResource PlcStudioTabChat}" Click="OnStudioChatTabClick"
+                                                  HorizontalAlignment="Stretch" IsChecked="True"
+                                                  AutomationProperties.Name="{DynamicResource PlcStudioTabChat}"/>
+                                    <ToggleButton x:Name="StudioParamsTabButton" Grid.Column="1" Classes="inspector-tab"
+                                                  Content="{DynamicResource PlcStudioTabParams}" Click="OnStudioParamsTabClick"
+                                                  HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="{DynamicResource PlcStudioTabParams}"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Chat transcript -->
+                    <ScrollViewer x:Name="StudioChatScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="StudioChatMessages" Margin="14,12" Spacing="10"/>
+                    </ScrollViewer>
+
+                    <!-- Parameter editor & simulation runner -->
+                    <ScrollViewer x:Name="StudioParamsPanel" Grid.Row="1" IsVisible="False" HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="14,12" Spacing="10">
+                            <TextBlock x:Name="StudioParamsHint" Text="{DynamicResource PlcStudioParamsHint}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="17"/>
+                            <Border Classes="card" Padding="13,11">
+                                <StackPanel Spacing="7">
+                                    <TextBlock Text="{DynamicResource PlcStudioParamsVendor}" FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <ComboBox x:Name="StudioVendorCombo" HorizontalAlignment="Stretch" MinHeight="32" FontSize="12"
+                                              SelectionChanged="OnStudioVendorChanged"/>
+                                    <TextBlock x:Name="StudioVendorDescription" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap" LineHeight="16"/>
+                                    <TextBlock x:Name="StudioVendorMetaText" FontFamily="Consolas" FontSize="10.5"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="card" Padding="13,11">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*,104" ColumnSpacing="8">
+                                        <TextBlock Text="{DynamicResource PlcStudioDuration}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="StudioDurationBox" Grid.Column="1" FontFamily="Consolas" FontSize="12"
+                                                 MinHeight="30" Height="30" HorizontalAlignment="Stretch" Text="4000"/>
+                                    </Grid>
+                                    <StackPanel x:Name="StudioParamList" Spacing="6"/>
+                                </StackPanel>
+                            </Border>
+                            <Button Click="OnStudioRun" Classes="primary" HorizontalAlignment="Stretch" Height="34" MinHeight="34"
+                                    FontSize="12.5" Padding="12,0"
+                                    AutomationProperties.Name="{DynamicResource PlcStudioRunSimulationA11y}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                    <helpers:LineIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Foreground="White"/>
+                                    <TextBlock Text="{DynamicResource PlcStudioRunSimulation}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="StudioParamStatus" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" LineHeight="17" Text=""/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Chat composer -->
+                    <Border x:Name="StudioChatComposer" Grid.Row="2" Padding="12,10,12,12"
+                            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0">
+                        <StackPanel Spacing="7">
+                            <WrapPanel>
+                                <Button Click="OnStudioQuickPrompt" Tag="conveyor" Classes="secondary" Height="27" MinHeight="27"
+                                        FontSize="11" Padding="9,0" Margin="0,0,6,4"
+                                        Content="{DynamicResource PlcStudioQuickPromptConveyor}"/>
+                                <Button Click="OnStudioQuickPrompt" Tag="process" Classes="secondary" Height="27" MinHeight="27"
+                                        FontSize="11" Padding="9,0" Margin="0,0,6,4"
+                                        Content="{DynamicResource PlcStudioQuickPromptProcess}"/>
+                                <Button Click="OnStudioQuickPrompt" Tag="traffic" Classes="secondary" Height="27" MinHeight="27"
+                                        FontSize="11" Padding="9,0" Margin="0,0,6,4"
+                                        Content="{DynamicResource PlcStudioQuickPromptTraffic}"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="StudioChatStatus" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                                       TextWrapping="Wrap" LineHeight="16" Text=""/>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBox x:Name="StudioChatInput" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="128"
+                                         FontSize="12.5" VerticalContentAlignment="Top"
+                                         PlaceholderText="{DynamicResource PlcStudioChatPlaceholder}"
+                                         KeyDown="OnStudioChatInputKeyDown"/>
+                                <Button x:Name="StudioSendButton" Grid.Column="1" Click="OnStudioSend" Classes="primary"
+                                        Height="64" MinHeight="64" MinWidth="76" Padding="12,0" VerticalAlignment="Bottom"
+                                        AutomationProperties.Name="{DynamicResource PlcStudioSendA11y}">
+                                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                                        <helpers:LineIcon Data="{StaticResource IconChevronRight}" Width="15" Height="15" Foreground="White"
+                                                          HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource PlcStudioSend}" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Parameters footer -->
+                    <Border x:Name="StudioParamsFooter" Grid.Row="2" IsVisible="False" Padding="14,10"
+                            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0">
+                        <TextBlock Text="{DynamicResource PlcStudioParamsFooterHint}" FontSize="11"
+                                   Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" LineHeight="16"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Playback bar -->
+        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}"
+                Background="{DynamicResource ToolbarBgBrush}" Padding="14,10">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
+                <Button Grid.Column="0" Click="OnStudioRestart" Classes="secondary" Height="30" MinHeight="30" FontSize="12"
+                        Padding="10,0" ToolTip.Tip="{DynamicResource PlcRestart}"
+                        AutomationProperties.Name="{DynamicResource PlcRestart}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <helpers:LineIcon Data="{StaticResource IconReset}" Width="12" Height="12"/>
+                        <TextBlock Text="{DynamicResource PlcRestart}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Click="OnStudioPlayPause" Classes="secondary" Height="30" MinHeight="30" FontSize="12"
+                        Padding="10,0" MinWidth="88" AutomationProperties.Name="{DynamicResource PlcPlayPauseA11y}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <helpers:LineIcon x:Name="StudioPlayPauseIcon" Data="{StaticResource IconPlay}" Width="12" Height="12"/>
+                        <TextBlock x:Name="StudioPlayPauseText" Text="{DynamicResource PlcPlay}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Slider x:Name="StudioTimelineSlider" Grid.Column="2" Minimum="0" Maximum="1" Value="0"
+                        ValueChanged="OnStudioTimelineChanged" VerticalAlignment="Center" IsEnabled="False"/>
+                <TextBlock x:Name="StudioTimeText" Grid.Column="3" Text="0 / 0 ms" FontFamily="Consolas" FontSize="11.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" MinWidth="122"
+                           TextAlignment="Right"/>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{DynamicResource PlcSpeed}" FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="StudioSpeedCombo" MinWidth="78" Height="30" MinHeight="30" FontSize="12"
+                              SelectionChanged="OnStudioSpeedChanged"/>
+                </StackPanel>
+                <Button Grid.Column="5" Click="OnStudioRunAgain" Classes="secondary" Height="30" MinHeight="30" FontSize="12"
+                        Padding="11,0" AutomationProperties.Name="{DynamicResource PlcStudioRunSimulationA11y}"
+                        ToolTip.Tip="{DynamicResource PlcStudioRunSimulation}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <helpers:LineIcon Data="{StaticResource IconRefresh}" Width="12" Height="12"/>
+                        <TextBlock Text="{DynamicResource PlcStudioRunSimulation}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

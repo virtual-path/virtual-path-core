@@ -43,6 +43,7 @@
                                     VirtualCameraClicked="OpenVirtualCamera"
                                     IndustrialSceneClicked="OpenIndustrialScene"
                                     PlcSimulationClicked="OpenPlcSimulation"
+                                    PlcAiStudioClicked="OpenPlcAiStudio"
                                     NodeGraphClicked="OpenNodeGraph"
                                     SettingsClicked="OpenSettings"
                                     AboutClicked="OpenAbout"

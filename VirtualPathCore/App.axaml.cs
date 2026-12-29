@@ -6,6 +6,7 @@ using System;
 using System.Threading.Tasks;
 using VirtualPathCore.Helpers;
 using VirtualPathCore.Services;
+using VirtualPathCore.Services.Plc;
 using VirtualPathCore.Views;
 
 namespace VirtualPathCore;
@@ -13,6 +14,11 @@ namespace VirtualPathCore;
 public class App : Application
 {
     public static SettingsService SettingsService { get; } = new();
+
+    private static readonly Lazy<PlcStudioRuntime> PlcStudioLazy = new(() => new PlcStudioRuntime());
+
+    /// <summary>Shared PLC AI studio session (agent, simulator, generated models, optional third-party API).</summary>
+    public static PlcStudioRuntime PlcStudio => PlcStudioLazy.Value;
 
     public override void Initialize()
     {
@@ -27,6 +33,11 @@ public class App : Application
             UnitService.SetUnit(SettingsService.GetLengthUnit());
             ThemeService.Instance.InitializeFromSettings();
             LocalizationService.Instance.InitializeFromSettings();
+            desktop.Exit += (_, _) =>
+            {
+                if (PlcStudioLazy.IsValueCreated)
+                    PlcStudioLazy.Value.Dispose();
+            };
             var startup = new StartupWindow();
             startup.Show();
 
@@ -79,6 +90,10 @@ public class App : Application
 
         desktop.MainWindow = mainWindow;
         startup.Complete();
+
+        // Start the loopback third-party PLC API when enabled in plc-studio.json. Failures are captured in
+        // PlcStudio.ApiStatus (e.g. port already in use) and never block or crash application startup.
+        PlcStudio.EnsureAutoStarted();
     }
 
     private static async Task YieldUI() =>
