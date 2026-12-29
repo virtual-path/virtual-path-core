@@ -21,6 +21,7 @@ namespace VirtualPathCore.Views.Components
         public event EventHandler<RoutedEventArgs>? VirtualCameraClicked;
         public event EventHandler<RoutedEventArgs>? IndustrialSceneClicked;
         public event EventHandler<RoutedEventArgs>? PlcSimulationClicked;
+        public event EventHandler<RoutedEventArgs>? PlcAiStudioClicked;
         public event EventHandler<RoutedEventArgs>? NodeGraphClicked;
         public event EventHandler<RoutedEventArgs>? SettingsClicked;
         public event EventHandler<RoutedEventArgs>? AboutClicked;
@@ -115,6 +116,8 @@ namespace VirtualPathCore.Views.Components
         private void OpenIndustrialScene(object? sender, RoutedEventArgs e) => IndustrialSceneClicked?.Invoke(this, e);
 
         private void OpenPlcSimulation(object? sender, RoutedEventArgs e) => PlcSimulationClicked?.Invoke(this, e);
+
+        private void OpenPlcAiStudio(object? sender, RoutedEventArgs e) => PlcAiStudioClicked?.Invoke(this, e);
 
         private void OpenNodeGraph(object? sender, RoutedEventArgs e) => NodeGraphClicked?.Invoke(this, e);
 

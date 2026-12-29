@@ -103,6 +103,7 @@
                 <MenuItem Header="{DynamicResource ToolVirtualCamera}" Click="OpenVirtualCamera"/>
                 <MenuItem Header="{DynamicResource ToolIndustrialScene}" Click="OpenIndustrialScene"/>
                 <MenuItem Header="{DynamicResource ToolPlcSimulation}" Click="OpenPlcSimulation"/>
+                <MenuItem Header="{DynamicResource ToolPlcAiStudio}" Click="OpenPlcAiStudio"/>
                 <Separator/>
                 <MenuItem Header="{DynamicResource MenuExportVision}" Command="{Binding ExportVisionPackageCommand}"/>
             </MenuItem>

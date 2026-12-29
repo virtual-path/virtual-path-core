@@ -1032,6 +1032,12 @@ namespace VirtualPathCore.Views
             window.Show(this);
         }
 
+        private void OpenPlcAiStudio(object? sender, RoutedEventArgs e)
+        {
+            var window = new PlcAiStudioWindow();
+            window.Show(this);
+        }
+
         private void OpenSettings(object? sender, RoutedEventArgs e)
         {
             var window = new SettingsWindow { DataContext = DataContext };
