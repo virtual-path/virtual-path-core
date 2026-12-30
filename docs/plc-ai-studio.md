@@ -92,15 +92,12 @@ protected and cannot be replaced.
   returns reply + warnings + result + asset. Invalid agent JSON → 422-style `PlcAgentException` with excerpt; invalid
   scenario/profile → readable `details[]`.
 - **3D model** — `model.nodes[]` each specify `id`, `name`, `shape` (`box`, `cylinder`, `sphere`, `cone`, `torus`,
-  `prism`, `tube`), `position`, `size`, `rotation` (`[pitch, yaw, roll]` degrees), `color`, `metallic`, `roughness`,
-  `emissive`, `detail` (procedural surface detail), `visible`, optional `bindBit`/`bindRegister` and `bindMode`:
+  `prism`, `tube`, plus composite shapes `screen` [bezel + recessed display], `vent` [framed angled louvres], `gear` [hub + rim + spokes + teeth], `hose` [sagging tube path], `frame` [open rack/tray], `pallet` [wooden pallet], `button` [bezel + cap]), `position`, `size` (thin parts down to 0.004 m supported; max 260 nodes), `rotation` (`[pitch, yaw, roll]` degrees), `color`, `metallic`, `roughness`, `emissive`, `detail` (procedural surface detail), `visible`, optional `bindBit`/`bindRegister` and `bindMode`:
   - `emissive` (bit or non-zero register toggles glow; `emissiveWhenOn` 0..6),
   - `visible` (node appears while the bit is ON / register non-zero),
   - `spin` (register: rotation = value × `spinDegreesPerUnit`; bit: continuous rotation while ON, degrees/second).
-  `PlcModelSpecNormalizer` repairs invalid values (clamps, aliases like `cube` → `box`, drops invalid bindings) and
-  reports warnings; `PlcModelSceneBuilder` builds every node procedurally with `MeshBuilder` on a studio workbench
-  (floor at Y = -0.90, workbench top at Y = 0) with the same light rig style as the closed-loop PLC scene, marks
-  nodes `DynamicTransform` and animates visibility/emission/rotation from `PlcLocalTimeline`.
+  `PlcModelSpecNormalizer` repairs invalid values (clamps, shape aliases like `cube` → `box`, `monitor` → `screen`, `louver` → `vent`, `cog` → `gear`, `cable` → `hose`, `rack` → `frame`, `skid` → `pallet`, drops invalid bindings) and
+  reports warnings; `PlcModelSceneBuilder` builds every node procedurally with `MeshBuilder` (emissive-bound nodes dim to 22% albedo when OFF and restore full colour when ON) on a complete **30-part industrial stage** generated at runtime: epoxy hall floor with tile seams and yellow safety zone markings, a 12.4 m panelled factory wall with H-beam columns, framed emissive windows, cable tray/cables/junction boxes/conduit drops, distribution board and wall safety boards, a detailed T-slot workbench (edge trim, rubber mat, extrusion apron with T-slot grooves, six legs/feet, lower shelf, storage bins, three-drawer cabinet, cable duct), a background pallet with taped cartons and safety bollards. Floor is at Y = -0.90, workbench top at Y = 0. Nodes are marked `DynamicTransform` and animate visibility/emission/rotation from `PlcLocalTimeline`. The built-in offline planner (`PlcOfflineModelFactory`) composes rich assemblies dynamically: ~249 nodes / ~49k triangles for the sorting cell (cabinet, signal tower, 9-roller conveyor, detailed pusher, vision station, light curtain, cartons), ~156 nodes / ~46k triangles for the tank PID cell (tank, sight glass, piping, valves, finned pump, cabinet, beacons) and ~137 nodes / ~33k triangles for the traffic diorama (road markings, hooded signals, pedestrian signal, cabinet, car, cones). The AI prompt instructs external models to produce 60-140 nodes with the same subassembly checklist.
 - **In-app tab** — the studio is a full-page workspace tab hosted by `MainWindow` together with the Scene editor and the other tool pages (Node Graph, Virtual Camera, Industrial Scene, PLC Scenario Simulation): clicking a tool menu entry opens or re-activates its tab, the tab strip switches pages without creating separate OS windows, and the × button closes the tab (returning to the Scene tab when no tool tab remains). Switching tabs preserves chat history, generated assets, parameter edits and 3D state.
 - **Studio workflow** — chat panel with quick prompts and Enter/Shift+Enter input, streaming-style pending bubble,
   summary lines (vendor, scenario, model, outputs, warnings); **Parameters & run** tab selects any profile, edits
@@ -179,7 +176,7 @@ versa.
 
 ## 6. Tests
 
-The feature adds 70 xUnit tests (suite **946 tests**): vendor catalogue validation/address formatting (4), local
-simulator behavior and validation matrix (7), agent/provider/planner (31 incl. 20 theory cases across the 19 built-in
-profiles and offline prompts), model normalizer + scene builder (12), store/timeline (4), third-party API server over
+The feature adds 80 xUnit tests (suite **969 tests**): vendor catalogue validation/address formatting (4), local
+simulator behavior and validation matrix (7), agent/provider/planner (32 incl. 20 theory cases across the 19 built-in
+profiles and offline prompts plus detailed multi-part model checks), model normalizer + scene builder (21 incl. 15 shape cases, composite geometry and alias checks), store/timeline (4), third-party API server over
 real loopback sockets (8), studio wiring/localization (4). Build stays at 0 warnings / 0 errors.

@@ -80,14 +80,23 @@ Agent 生成的配置来源记为 `ai`，通过 API 提交的记为 `third-party
   仿真，归一化三维模型，最终返回回复、提示、结果与生成资产。非法 JSON 抛出带片段说明的 `PlcAgentException`；非法
   场景/配置以 `details[]` 返回。
 - **三维模型**：`model.nodes[]` 支持 `id`、`name`、`shape`（`box`、`cylinder`、`sphere`、`cone`、`torus`、`prism`、
-  `tube`）、`position`、`size`、`rotation`（`[pitch, yaw, roll]` 度）、`color`、`metallic`、`roughness`、`emissive`、
+  `tube`，以及复合程序化形状 `screen`（边框 + 内凹屏幕）、`vent`（带倾斜百叶的格栅）、`gear`（轮毂 + 轮缘 + 辐条 + 轮齿）、
+  `hose`（下垂弧形软管）、`frame`（开放式机架/线槽）、`pallet`（程序化木托盘）、`button`（按钮边框 + 凸起帽盖））、
+  `position`、`size`（支持 4 mm 薄片细节；最多 260 个节点）、`rotation`（`[pitch, yaw, roll]` 度）、`color`、`metallic`、`roughness`、`emissive`、
   `detail`、`visible`、可选 `bindBit`/`bindRegister` 与 `bindMode`：
   - `emissive`：位或非零寄存器切换自发光（`emissiveWhenOn` 0..6）；
   - `visible`：位为 ON / 寄存器非零时显示；
   - `spin`：寄存器时旋转角 = 数值 × `spinDegreesPerUnit`；位绑定时为 ON 期间按度/秒连续旋转。
-  `PlcModelSpecNormalizer` 会修复非法值（裁剪、`cube`→`box` 等别名、丢弃非法绑定）并记录提示；`PlcModelSceneBuilder`
-  用 `MeshBuilder` 在工作室工作台上程序化生成每个节点（地面 Y = -0.9，台面 Y = 0），沿用闭环 PLC 场景的灯光风格，节点带
-  `DynamicTransform` 标记，并由 `PlcLocalTimeline` 驱动显隐/自发光/旋转。
+  `PlcModelSpecNormalizer` 会修复非法值（裁剪、`cube`→`box`、`monitor`→`screen`、`louver`→`vent`、`cog`→`gear`、`cable`→`hose`、`rack`→`frame`、`skid`→`pallet` 等别名、丢弃非法绑定）并记录提示；`PlcModelSceneBuilder`
+  用 `MeshBuilder` 程序化生成每个节点（自发光绑定节点 OFF 时 Albedo 降至 22% 暗色，ON 时恢复原色），并在运行时生成完整的
+  **30 个部件的工业舞台**：带地砖缝与黄色安全区标线的环氧地坪、12.4 m 分块厂房墙面（工字钢立柱与底板锚栓、三扇发光玻璃工业窗、
+  桥架/电缆/接线盒/垂直线管、配电箱、警示与消防标牌）、精细 T 型槽工作台（包边、橡胶垫、带 T 型槽阴影的铝型材围框、六条支腿与
+  地脚、下层搁板、三个塑料料盒、三抽抽屉柜与拉手、线槽）、背景木托盘与封箱纸箱、前台黄黑防撞柱。地面 Y = -0.9，台面 Y = 0。
+  节点带 `DynamicTransform` 标记，由 `PlcLocalTimeline` 驱动显隐/自发光/旋转。内置离线规划器（`PlcOfflineModelFactory`）动态组合
+  细节装配：分拣单元约 249 节点 / 约 4.9 万三角面（控制柜、三色信号塔、9 滚筒输送机及轮毂/轴承座、推杆气缸细节、视觉工位、安全光幕、
+  纸箱）；液位 PID 过程单元约 156 节点 / 约 4.6 万三角面（水箱、液位计、管路、阀门、压力表、带散热筋水泵电机、控制柜、报警灯）；
+  红绿灯街景约 137 节点 / 约 3.3 万三角面（道路标线与斑马线、带遮阳罩的信号灯、人行灯、控制柜、小汽车、路锥）。AI 系统提示词也
+  同步要求外部模型输出 60–140 个节点的完整多部件装配。
 - **内嵌标签页**：工作室作为整页工作区标签由 `MainWindow` 承载，与场景编辑器及其他工具页面（节点图、虚拟相机、工业场景、PLC 场景模拟）并列：点击工具菜单会打开或激活对应标签页，顶部标签栏直接切换页面，不再弹出独立系统窗口；点击标签上的 × 关闭页面（无工具标签时自动回到场景）。切换标签会保留对话历史、生成资产、参数编辑与三维状态。
 - **工作室流程**：对话面板（快捷提示、Enter 发送 / Shift+Enter 换行、生成中气泡、摘要行：厂商、场景、模型、接通输出、
   提示）；**参数与运行** 页可选择任意配置、修改时长与所有参数，按配置范围校验后重新仿真、更新资产并回放三维模型；底栏
@@ -160,6 +169,6 @@ curl -X POST http://127.0.0.1:5188/api/v1/ai/generate \
 
 ## 6. 测试
 
-本功能新增 70 个 xUnit 测试（套件总计 **946 个测试**）：厂商目录校验/地址格式（4）、本地仿真器行为与校验矩阵（7）、
+本功能新增 80 个 xUnit 测试（套件总计 **969 个测试**）：厂商目录校验/地址格式（4）、本地仿真器行为与校验矩阵（7）、
 Agent/提供方/离线规划器（31，含覆盖 19 个内置配置与离线提示词的 20 个 Theory 用例）、模型归一化与场景构建（12）、
 存储与时间线（4）、基于真实回环套接字的第三方 API 服务（8）、工作室接线与本地化（4）。构建保持 0 警告 / 0 错误。
