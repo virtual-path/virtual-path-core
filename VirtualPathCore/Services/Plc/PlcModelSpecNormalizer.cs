@@ -15,13 +15,14 @@ namespace VirtualPathCore.Services.Plc;
 /// </summary>
 public static class PlcModelSpecNormalizer
 {
-    public const int MaxNodes = 200;
+    public const int MaxNodes = 260;
     public const string DefaultColorHex = "#7C8794";
     public const int DefaultMaxWarnings = 24;
 
     public static readonly IReadOnlyList<string> SupportedShapes = new[]
     {
-        "box", "cylinder", "sphere", "cone", "torus", "prism", "tube"
+        "box", "cylinder", "sphere", "cone", "torus", "prism", "tube",
+        "screen", "vent", "gear", "hose", "frame", "pallet", "button"
     };
 
     public static readonly IReadOnlyList<string> SupportedBindModes = new[]
@@ -43,7 +44,21 @@ public static class PlcModelSpecNormalizer
         ["polygon"] = "prism",
         ["hex"] = "prism",
         ["pipe"] = "tube",
-        ["hollow"] = "tube"
+        ["hollow"] = "tube",
+        ["monitor"] = "screen",
+        ["display"] = "screen",
+        ["lcd"] = "screen",
+        ["hmi"] = "screen",
+        ["louver"] = "vent",
+        ["louvre"] = "vent",
+        ["grille"] = "vent",
+        ["cog"] = "gear",
+        ["cable"] = "hose",
+        ["wire"] = "hose",
+        ["rack"] = "frame",
+        ["cage"] = "frame",
+        ["cabletray"] = "frame",
+        ["skid"] = "pallet"
     };
 
     private static readonly Regex BitPattern = new("^([IQM])([0-9]{1,4})$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -59,7 +74,14 @@ public static class PlcModelSpecNormalizer
         ["cone"] = (0.4f, 0.6f, 0.4f),
         ["torus"] = (0.8f, 0.24f, 0.8f),
         ["prism"] = (0.5f, 0.5f, 0.5f),
-        ["tube"] = (0.4f, 0.5f, 0.4f)
+        ["tube"] = (0.4f, 0.5f, 0.4f),
+        ["screen"] = (0.5f, 0.36f, 0.04f),
+        ["vent"] = (0.42f, 0.22f, 0.03f),
+        ["gear"] = (0.4f, 0.08f, 0.4f),
+        ["hose"] = (0.6f, 0.26f, 0.05f),
+        ["frame"] = (0.6f, 0.42f, 0.6f),
+        ["pallet"] = (0.9f, 0.14f, 0.7f),
+        ["button"] = (0.09f, 0.09f, 0.04f)
     };
 
     public static PlcModelSpec Normalize(PlcModelSpec? spec) => Normalize(spec, out _);
@@ -122,7 +144,7 @@ public static class PlcModelSpecNormalizer
 
         double[] position = NormalizeVector(raw.Position, path + ".position", 0.0, 0.0, 0.0, -25.0, 25.0, warn);
         (float dx, float dy, float dz) = DefaultSizes[shape];
-        double[] size = NormalizeVector(raw.Size, path + ".size", dx, dy, dz, 0.02, 12.0, warn, roundToDefaultWhenZero: true);
+        double[] size = NormalizeVector(raw.Size, path + ".size", dx, dy, dz, 0.004, 12.0, warn, roundToDefaultWhenZero: true);
         double[] rotation = NormalizeVector(raw.Rotation, path + ".rotation", 0.0, 0.0, 0.0, -720.0, 720.0, warn);
 
         string color = CleanColor(raw.Color) ?? DefaultColorHex;

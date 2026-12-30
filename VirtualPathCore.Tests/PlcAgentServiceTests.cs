@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using VirtualPathCore.Models.Plc;
+using VirtualPathCore.Services;
 using VirtualPathCore.Services.Plc;
 using Xunit;
 
@@ -354,8 +355,8 @@ public class PlcAgentServiceTests
         // CPU 1214C has no on-board analog outputs; the planner respects the profile capacity (0).
         Assert.Empty(conveyor.Result.AnalogOutputs);
         Assert.Single(conveyor.Result.PwmChannels);
-        Assert.True(conveyor.ModelSpec.Nodes!.Count >= 20);
-        Assert.True(conveyor.ModelSpec.Nodes.Count(n => n.BindBit != null || n.BindRegister != null) >= 8);
+        Assert.True(conveyor.ModelSpec.Nodes!.Count >= 220);
+        Assert.True(conveyor.ModelSpec.Nodes.Count(n => n.BindBit != null || n.BindRegister != null) >= 20);
         Assert.Empty(conveyor.Warnings);
         Assert.Contains("SIMATIC S7-1200", conveyor.Reply);
 
@@ -372,7 +373,7 @@ public class PlcAgentServiceTests
         Assert.InRange(pid.FinalPv, 45.0, 95.0);
         Assert.InRange(pid.SteadyError, -25.0, 25.0);
         Assert.Single(process.Result.PwmChannels);
-        Assert.True(process.ModelSpec.Nodes!.Count >= 16);
+        Assert.True(process.ModelSpec.Nodes!.Count >= 140);
         Assert.Contains("已为", process.Reply);
 
         PlcAgentTurn traffic = await agent.GenerateAsync(
@@ -387,8 +388,65 @@ public class PlcAgentServiceTests
         Assert.Contains(traffic.Result.Trace, e => e.Kind == "OUTPUT" && e.Address == "Q3" && (bool)e.Value!);
         var first = new[] { "Q1", "Q2", "Q3" }.Select(a => traffic.Result.Trace.First(e => e.Kind == "OUTPUT" && e.Address == a && (bool)e.Value!).TMs).ToArray();
         Assert.True(first[0] < first[1] && first[1] < first[2], $"Expected red -> green -> amber order, got {string.Join(",", first)}");
-        Assert.True(traffic.ModelSpec.Nodes!.Count >= 16);
+        Assert.True(traffic.ModelSpec.Nodes!.Count >= 120);
         Assert.Empty(traffic.Warnings);
+    }
+
+    [Fact]
+    public async Task OfflinePlanner_BuildsDetailedMultiPartModels_WithRichProceduralGeometry()
+    {
+        var registry = new PlcProfileRegistry();
+        var agent = new PlcAgentService(registry, new PlcLocalSimulator(registry));
+        var offline = new PlcAiSettings { ProviderKind = PlcAiSettings.ProviderOffline, ThirdPartyApiEnabled = false };
+
+        PlcAgentTurn conveyor = await agent.GenerateAsync(
+            "Siemens S7-1200 conveyor sorting cell with pusher cylinder and vision camera, duration 3000 ms", offline, null);
+        Assert.Empty(conveyor.Warnings);
+        Assert.True(conveyor.ModelSpec.Nodes!.Count >= 220, $"Conveyor nodes: {conveyor.ModelSpec.Nodes.Count}");
+        Assert.Equal(conveyor.ModelSpec.Nodes.Count, conveyor.ModelSpec.Nodes.Select(n => n.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.True(conveyor.ModelSpec.Nodes.Count(n => n.BindBit != null || n.BindRegister != null) >= 20);
+        var conveyorShapes = conveyor.ModelSpec.Nodes.Select(n => n.Shape).ToHashSet();
+        foreach (string shape in new[] { "box", "cylinder", "sphere", "torus", "screen", "vent", "hose", "button" })
+            Assert.Contains(shape, conveyorShapes);
+        // Fine mechanical detail must survive normalization (no clamping warnings, tiny fasteners/labels preserved).
+        Assert.Contains(conveyor.ModelSpec.Nodes, n => n.Size!.Any(v => v < 0.02));
+
+        PlcAgentTurn process = await agent.GenerateAsync(
+            "用三菱 FX5U 做一个液位 PID 水箱控制，设定值 70，时长 4 秒", offline, null);
+        Assert.Empty(process.Warnings);
+        Assert.True(process.ModelSpec.Nodes!.Count >= 140, $"Process nodes: {process.ModelSpec.Nodes.Count}");
+        Assert.Contains("screen", process.ModelSpec.Nodes.Select(n => n.Shape));
+        Assert.Contains("vent", process.ModelSpec.Nodes.Select(n => n.Shape));
+        Assert.Contains("hose", process.ModelSpec.Nodes.Select(n => n.Shape));
+        Assert.Contains(process.ModelSpec.Nodes, n => n.BindRegister == "D0" && n.BindMode == "spin");
+
+        PlcAgentTurn traffic = await agent.GenerateAsync(
+            "Traffic light controller on Omron NX102, duration 3000 ms", offline, null);
+        Assert.Empty(traffic.Warnings);
+        Assert.True(traffic.ModelSpec.Nodes!.Count >= 120, $"Traffic nodes: {traffic.ModelSpec.Nodes.Count}");
+        var trafficShapes = traffic.ModelSpec.Nodes.Select(n => n.Shape).ToHashSet();
+        foreach (string shape in new[] { "screen", "vent", "frame", "button", "cone", "torus", "sphere" })
+            Assert.Contains(shape, trafficShapes);
+
+        // Build each generated model into the full industrial stage and verify real geometric density.
+        foreach ((PlcAgentTurn turn, int minNodes, int minTriangles) in new[]
+                 {
+                     (conveyor, 220, 45000), (process, 140, 40000), (traffic, 120, 30000)
+                 })
+        {
+            var scene = new SceneService();
+            var builder = new PlcModelSceneBuilder(scene);
+            builder.Build(turn.ModelSpec);
+            Assert.Equal(turn.ModelSpec.Nodes!.Count, builder.NodeCount);
+            Assert.True(builder.NodeCount >= minNodes, $"{turn.ModelSpec.Name}: node count {builder.NodeCount} < {minNodes}");
+            Assert.True(builder.StageObjectCount >= 25, $"{turn.ModelSpec.Name}: stage parts {builder.StageObjectCount}");
+            Assert.True(builder.TotalTriangleCount >= minTriangles, $"{turn.ModelSpec.Name}: triangles {builder.TotalTriangleCount} < {minTriangles}");
+            Assert.NotNull(builder.FindObjectByRole("wall-panels"));
+            Assert.NotNull(builder.FindObjectByRole("window-glass"));
+            Assert.NotNull(builder.FindObjectByRole("floor-safety"));
+            Assert.NotNull(builder.FindObjectByRole("bench-mat"));
+            Assert.Equal(builder.TotalObjectCount, scene.SceneObjects.Count);
+        }
     }
 
     [Theory]
@@ -422,7 +480,7 @@ public class PlcAgentServiceTests
         Assert.Equal(expectedProfileId, turn.Scenario.VendorProfileId);
         Assert.Empty(turn.Warnings);
         Assert.True(turn.Result.Outputs["Q0"]);
-        Assert.True(turn.ModelSpec.Nodes!.Count >= 20);
+        Assert.True(turn.ModelSpec.Nodes!.Count >= 220);
     }
 
     [Fact]

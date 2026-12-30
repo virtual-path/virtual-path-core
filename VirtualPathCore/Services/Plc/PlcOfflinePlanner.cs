@@ -71,9 +71,9 @@ public static class PlcOfflinePlanner
         };
         PlcModelSpec model = domain switch
         {
-            "traffic" => BuildTrafficModel(profile, durationMs, chinese),
-            "process" => BuildProcessModel(profile, durationMs, chinese),
-            _ => BuildConveyorModel(profile, durationMs, chinese)
+            "traffic" => PlcOfflineModelFactory.BuildTrafficModel(profile, chinese),
+            "process" => PlcOfflineModelFactory.BuildProcessModel(profile, chinese),
+            _ => PlcOfflineModelFactory.BuildConveyorModel(profile, chinese)
         };
         string reply = chinese
             ? $"已为 {profile.Vendor} {profile.Family} 生成 {scenario.Name}：扫描周期 {scanMs:0.#} ms、时长 {durationMs} ms、{scenario.Rungs!.Count} 条梯形图、{scenario.Events!.Count} 个激励事件，并生成 {model.Nodes!.Count} 个三维模型节点（可直接在场景中播放仿真）。"
@@ -180,42 +180,6 @@ public static class PlcOfflinePlanner
             HighSpeedCounters: new List<PlcHscChannel> { new("HSC_Parts", "I4", 3) });
     }
 
-    private static PlcModelSpec BuildConveyorModel(PlcVendorProfile profile, long durationMs, bool chinese)
-    {
-        var nodes = new List<PlcModelNode>
-        {
-            N("control-cabinet", "box", -2.25, 0.75, -0.80, 0.90, 1.50, 0.55, "#5A6672", 0.55, 0.45, 0, "paintedmetal"),
-            N("hmi-screen", "box", -2.25, 1.08, -0.51, 0.55, 0.34, 0.03, "#0F172A", 0.10, 0.20, 0.35, "screen"),
-            N("plc-cpu", "box", -2.55, 0.44, -0.50, 0.16, 0.38, 0.06, "#CBD5E1", 0.60, 0.35, 0, "brushedmetal"),
-            N("hmi-bezel", "box", -2.25, 1.08, -0.53, 0.62, 0.41, 0.025, "#1F2937", 0.40, 0.45, 0),
-            N("run-lamp", "sphere", -2.00, 1.48, -0.50, 0.16, 0.16, 0.16, "#22C55E", 0.05, 0.30, 0.05, bindBit: "Q0", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("cycle-lamp", "sphere", -2.24, 1.48, -0.50, 0.14, 0.14, 0.14, "#38BDF8", 0.05, 0.30, 0.05, bindBit: "Q6", bindMode: "emissive", emissiveWhenOn: 2.0),
-            N("batch-lamp", "sphere", -1.83, 1.48, -0.50, 0.14, 0.14, 0.14, "#F59E0B", 0.05, 0.30, 0.05, bindBit: "Q5", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("conveyor-frame", "box", 0.20, 0.18, 0.0, 3.30, 0.22, 1.00, "#334155", 0.65, 0.40, 0, "paintedmetal"),
-            N("conveyor-belt", "box", 0.20, 0.31, 0.0, 3.10, 0.05, 0.76, "#111827", 0.05, 0.85, 0, "rubber"),
-            N("roller-in", "cylinder", -1.20, 0.35, 0.0, 0.22, 0.90, 0.22, "#94A3B8", 0.90, 0.25, 0, "brushedmetal", new[] { 90.0, 0.0, 0.0 }, bindBit: "Q1", bindMode: "spin", spin: 720),
-            N("roller-mid", "cylinder", 0.20, 0.35, 0.0, 0.22, 0.90, 0.22, "#94A3B8", 0.90, 0.25, 0, "brushedmetal", new[] { 90.0, 0.0, 0.0 }, bindBit: "Q1", bindMode: "spin", spin: 720),
-            N("roller-out", "cylinder", 1.60, 0.35, 0.0, 0.22, 0.90, 0.22, "#94A3B8", 0.90, 0.25, 0, "brushedmetal", new[] { 90.0, 0.0, 0.0 }, bindBit: "Q1", bindMode: "spin", spin: 720),
-            N("conveyor-motor", "cylinder", 2.05, 0.47, -0.62, 0.36, 0.55, 0.36, "#2563EB", 0.50, 0.35, 0, null, new[] { 0.0, 0.0, 90.0 }, bindBit: "Q1", bindMode: "spin", spin: 540),
-            N("pusher-cylinder", "cylinder", -0.72, 0.68, -0.68, 0.28, 0.82, 0.28, "#B8C0CA", 0.85, 0.30, 0, "brushedmetal", new[] { 0.0, 0.0, 90.0 }),
-            N("pusher-rod", "cylinder", 0.05, 0.68, -0.68, 0.13, 0.86, 0.13, "#E2E8F0", 0.90, 0.20, 0, null, new[] { 0.0, 0.0, 90.0 }, bindBit: "Q2", bindMode: "visible"),
-            N("pusher-plate", "box", 0.53, 0.68, -0.68, 0.08, 0.44, 0.44, "#F59E0B", 0.35, 0.45, 0.05, null, null, bindBit: "Q2", bindMode: "visible"),
-            N("vision-camera", "box", 0.95, 1.20, 0.15, 0.40, 0.34, 0.36, "#1F2937", 0.45, 0.40, 0, "paintedmetal"),
-            N("vision-lens", "cylinder", 0.95, 0.97, 0.15, 0.22, 0.14, 0.22, "#0EA5E9", 0.30, 0.15, 0.05),
-            N("vision-ring", "torus", 0.95, 0.90, 0.15, 0.36, 0.08, 0.36, "#F8FAFC", 0.20, 0.30, 0.25),
-            N("vision-beam", "cylinder", 0.95, 0.62, 0.15, 0.12, 0.50, 0.12, "#38BDF8", 0.10, 0.20, 0.70, null, null, bindBit: "Q3", bindMode: "visible"),
-            N("vision-pass-lamp", "sphere", 1.45, 1.20, -0.15, 0.16, 0.16, 0.16, "#22C55E", 0.05, 0.30, 0.05, bindBit: "Q3", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("sensor-part", "box", -0.20, 0.52, 0.42, 0.16, 0.26, 0.12, "#EAB308", 0.30, 0.40, 0.10, bindBit: "I4", bindMode: "emissive", emissiveWhenOn: 1.8),
-            N("counter-lamp", "sphere", 2.10, 1.20, -0.62, 0.16, 0.16, 0.16, "#F59E0B", 0.05, 0.30, 0.05, bindBit: "Q4", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("cell-sign", "box", 0.20, 1.55, 0.90, 1.40, 0.28, 0.05, "#0F172A", 0.20, 0.35, 0.15, "screen")
-        };
-        string name = chinese ? $"AI 分拣输送单元模型 ({profile.Family})" : $"AI Sorting Cell Model ({profile.Family})";
-        return new PlcModelSpec(name, "Procedural 3D model generated from the AI scenario; Q0/Q1/Q2/Q3/Q4/Q5/Q6 and I4 drive live nodes.",
-            nodes, new PlcModelCamera(new[] { 0.0, 0.65, 0.0 }, 7.4, -18, -145));
-    }
-
-    // ---- Process tank / pump / PID -------------------------------------------------------------------------------
-
     private static PlcLocalScenario BuildProcess(string prompt, PlcVendorProfile profile, Dictionary<string, double> parameters,
         double scanMs, long durationMs, bool chinese)
     {
@@ -267,37 +231,6 @@ public static class PlcOfflinePlanner
             HighSpeedCounters: null);
     }
 
-    private static PlcModelSpec BuildProcessModel(PlcVendorProfile profile, long durationMs, bool chinese)
-    {
-        var nodes = new List<PlcModelNode>
-        {
-            N("control-cabinet", "box", -2.25, 0.75, -0.80, 0.90, 1.50, 0.55, "#5A6672", 0.55, 0.45, 0, "paintedmetal"),
-            N("hmi-screen", "box", -2.25, 1.08, -0.51, 0.55, 0.34, 0.03, "#0F172A", 0.10, 0.20, 0.35, "screen"),
-            N("plc-cpu", "box", -2.55, 0.44, -0.50, 0.16, 0.38, 0.06, "#CBD5E1", 0.60, 0.35, 0, "brushedmetal"),
-            N("run-lamp", "sphere", -2.00, 1.48, -0.50, 0.16, 0.16, 0.16, "#22C55E", 0.05, 0.30, 0.05, bindBit: "Q0", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("valve-lamp", "sphere", -2.24, 1.48, -0.50, 0.14, 0.14, 0.14, "#38BDF8", 0.05, 0.30, 0.05, bindBit: "Q1", bindMode: "emissive", emissiveWhenOn: 2.0),
-            N("alarm-lamp", "sphere", -1.83, 1.48, -0.50, 0.14, 0.14, 0.14, "#EF4444", 0.05, 0.30, 0.05, bindBit: "Q2", bindMode: "emissive", emissiveWhenOn: 2.6),
-            N("tank-body", "cylinder", 0.0, 0.76, 0.0, 1.22, 1.50, 1.22, "#CBD5E1", 0.55, 0.35, 0, "brushedmetal"),
-            N("tank-lid", "torus", 0.0, 1.54, 0.0, 1.16, 0.14, 1.16, "#64748B", 0.80, 0.30),
-            N("tank-base", "cylinder", 0.0, 0.05, 0.0, 1.36, 0.10, 1.36, "#334155", 0.60, 0.40, 0, "paintedmetal"),
-            N("tank-liquid", "cylinder", 0.0, 0.55, 0.0, 1.04, 0.94, 1.04, "#0EA5E9", 0.10, 0.15, 0.18),
-            N("level-gauge", "box", 0.0, 0.82, 0.58, 0.12, 1.00, 0.04, "#E2E8F0", 0.20, 0.35, 0.15),
-            N("inlet-pipe", "cylinder", -1.10, 0.66, 0.0, 0.18, 0.92, 0.18, "#94A3B8", 0.85, 0.28, 0, "brushedmetal", new[] { 0.0, 0.0, 90.0 }),
-            N("outlet-pipe", "cylinder", 1.12, 0.96, 0.0, 0.18, 1.04, 0.18, "#94A3B8", 0.85, 0.28, 0, "brushedmetal", new[] { 0.0, 0.0, 90.0 }),
-            N("pump-body", "cylinder", 1.60, 0.50, 0.0, 0.58, 0.62, 0.58, "#2563EB", 0.55, 0.35, 0, "paintedmetal", new[] { 0.0, 0.0, 90.0 }, bindRegister: "D0", bindMode: "spin", spin: 9),
-            N("pump-foot", "box", 1.60, 0.10, 0.0, 0.74, 0.16, 0.74, "#334155", 0.60, 0.45, 0, "paintedmetal"),
-            N("valve-body", "box", 0.86, 0.96, 0.0, 0.26, 0.32, 0.26, "#DC2626", 0.35, 0.40, 0.05, null, null, bindBit: "Q1", bindMode: "emissive", emissiveWhenOn: 1.4),
-            N("alarm-beacon", "sphere", 0.0, 1.92, 0.0, 0.22, 0.22, 0.22, "#EF4444", 0.05, 0.30, 0.05, bindBit: "Q2", bindMode: "emissive", emissiveWhenOn: 2.6),
-            N("high-alarm-lamp", "sphere", 0.46, 1.92, 0.0, 0.17, 0.17, 0.17, "#F97316", 0.05, 0.30, 0.05, bindBit: "Q3", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("level-probe", "cylinder", 0.0, 1.72, 0.0, 0.10, 0.36, 0.10, "#F59E0B", 0.45, 0.35, 0.05)
-        };
-        string name = chinese ? $"AI 液位过程控制模型 ({profile.Family})" : $"AI Tank Process Model ({profile.Family})";
-        return new PlcModelSpec(name, "Procedural process cell generated from the AI scenario; D0 register drives pump rotation and alarms follow Q2/Q3.",
-            nodes, new PlcModelCamera(new[] { 0.0, 0.95, 0.0 }, 7.4, -18, -145));
-    }
-
-    // ---- Traffic light -------------------------------------------------------------------------------------------
-
     private static PlcLocalScenario BuildTraffic(string prompt, PlcVendorProfile profile, Dictionary<string, double> parameters,
         double scanMs, long durationMs, bool chinese)
     {
@@ -336,34 +269,6 @@ public static class PlcOfflinePlanner
             HighSpeedCounters: null);
     }
 
-    private static PlcModelSpec BuildTrafficModel(PlcVendorProfile profile, long durationMs, bool chinese)
-    {
-        var nodes = new List<PlcModelNode>
-        {
-            N("pole-base", "cylinder", 0.0, 0.06, 0.0, 0.56, 0.12, 0.56, "#334155", 0.55, 0.45, 0, "paintedmetal"),
-            N("signal-pole", "cylinder", 0.0, 0.82, 0.0, 0.16, 1.52, 0.16, "#64748B", 0.75, 0.30, 0, "brushedmetal"),
-            N("signal-housing", "box", 0.0, 1.74, 0.0, 0.50, 1.28, 0.36, "#111827", 0.35, 0.45, 0, "paintedmetal"),
-            N("signal-backplate", "box", 0.0, 1.74, -0.20, 0.56, 1.34, 0.04, "#334155", 0.55, 0.40, 0),
-            N("red-lens", "sphere", 0.0, 2.12, 0.20, 0.24, 0.24, 0.24, "#EF4444", 0.05, 0.25, 0.05, bindBit: "Q1", bindMode: "emissive", emissiveWhenOn: 2.8),
-            N("amber-lens", "sphere", 0.0, 1.74, 0.20, 0.24, 0.24, 0.24, "#F59E0B", 0.05, 0.25, 0.05, bindBit: "Q3", bindMode: "emissive", emissiveWhenOn: 2.6),
-            N("green-lens", "sphere", 0.0, 1.36, 0.20, 0.24, 0.24, 0.24, "#22C55E", 0.05, 0.25, 0.05, bindBit: "Q2", bindMode: "emissive", emissiveWhenOn: 2.8),
-            N("red-visor", "box", 0.0, 2.29, 0.30, 0.34, 0.06, 0.24, "#0F172A", 0.30, 0.45, 0),
-            N("amber-visor", "box", 0.0, 1.91, 0.30, 0.34, 0.06, 0.24, "#0F172A", 0.30, 0.45, 0),
-            N("green-visor", "box", 0.0, 1.53, 0.30, 0.34, 0.06, 0.24, "#0F172A", 0.30, 0.45, 0),
-            N("pedestrian-box", "box", 1.25, 1.22, 0.0, 0.36, 0.74, 0.26, "#111827", 0.35, 0.45, 0),
-            N("pedestrian-pole", "cylinder", 1.25, 0.42, 0.0, 0.12, 0.82, 0.12, "#64748B", 0.75, 0.30, 0, "brushedmetal"),
-            N("pedestrian-red", "sphere", 1.25, 1.40, 0.15, 0.16, 0.16, 0.16, "#EF4444", 0.05, 0.25, 0.05, bindBit: "Q1", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("pedestrian-green", "sphere", 1.25, 1.04, 0.15, 0.16, 0.16, 0.16, "#22C55E", 0.05, 0.25, 0.05, bindBit: "Q2", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("controller-cabinet", "box", -1.55, 0.66, -0.45, 0.82, 1.32, 0.52, "#5A6672", 0.55, 0.45, 0, "paintedmetal"),
-            N("controller-hmi", "box", -1.55, 0.98, -0.18, 0.48, 0.30, 0.03, "#0F172A", 0.10, 0.20, 0.35, "screen"),
-            N("controller-run-lamp", "sphere", -1.55, 1.46, -0.18, 0.14, 0.14, 0.14, "#22C55E", 0.05, 0.30, 0.05, bindBit: "Q0", bindMode: "emissive", emissiveWhenOn: 2.4),
-            N("controller-panel", "box", -1.55, 0.48, -0.18, 0.60, 0.34, 0.03, "#1F2937", 0.45, 0.40, 0)
-        };
-        string name = chinese ? $"AI 红绿灯三维模型 ({profile.Family})" : $"AI Traffic Signal Model ({profile.Family})";
-        return new PlcModelSpec(name, "Procedural traffic signal generated from the AI scenario; Q1/Q2/Q3 cycle the lenses and pedestrian signals.",
-            nodes, new PlcModelCamera(new[] { -0.1, 1.15, 0.0 }, 7.6, -16, -150));
-    }
-
     // ---- Builders ------------------------------------------------------------------------------------------------
 
     private static PlcLocalCondition No(string address) => new(address);
@@ -377,15 +282,6 @@ public static class PlcOfflinePlanner
     private static PlcLocalRung Rung(string id, string comment, PlcLocalOutput output, PlcLocalCondition[] conditions,
         List<List<PlcLocalCondition>>? parallel = null)
         => new(id, comment, conditions.ToList(), parallel, output);
-
-    private static PlcModelNode N(string id, string shape, double x, double y, double z, double sx, double sy, double sz,
-        string color, double metallic = 0.3, double roughness = 0.5, double emissive = 0.0, string? detail = null,
-        double[]? rotation = null, string? bindBit = null, string? bindRegister = null, string? bindMode = null,
-        double? spin = null, double? emissiveWhenOn = null)
-        => new(Id: id, Name: id.Replace('-', ' '), Shape: shape, Position: new[] { x, y, z }, Size: new[] { sx, sy, sz },
-            Rotation: rotation ?? new[] { 0.0, 0.0, 0.0 }, Color: color, Metallic: metallic, Roughness: roughness,
-            Emissive: emissive, Detail: detail, Visible: true, BindBit: bindBit, BindRegister: bindRegister,
-            SpinDegreesPerUnit: spin, EmissiveWhenOn: emissiveWhenOn, Sides: null, BindMode: bindMode);
 
     private static PlcParameterSpec? ParamSpec(PlcVendorProfile profile, string key)
         => profile.Parameters.FirstOrDefault(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase));
